@@ -3,14 +3,14 @@
 - Date: 2026-11-29
 - Build: local Vite development server
 - Browser: headless Chrome through CDP, plus DOM/runtime inspection
-- Result: core smoke tests passed; full campaign, shop, and ending playthrough remain to be recorded.
+- Result: automated checks and browser UI smoke tests passed; a complete manual campaign playthrough remains to be recorded.
 
 ## Automated checks
 
 - [x] `npm run typecheck`
 - [x] `npm run lint`
 - [x] `npm run validate`
-- [x] `npm test` — 20 files, 52 tests
+- [x] `npm test` — 20 files, 55 tests
 - [x] `npm run build`
 - [x] `npm run docs:frames`
 
@@ -23,8 +23,8 @@
 - [x] Stage select shows 12 stages with linear locks.
 - [x] Starting stage 1 creates a checkpoint in `mm_save`.
 - [x] Reloading restores save data and settings.
-- [x] Settings adjust and persist master volume.
-- [x] Pointer targets exist; keyboard navigation is the primary tested path.
+- [x] Settings adjust and persist master volume, including pointer clicks from 0%.
+- [x] Pointer targets and coordinate mapping verified at fractional and integer scales; keyboard navigation remains fully supported.
 
 ## Combat and stage flow
 
@@ -47,7 +47,7 @@
 - [ ] Stage clear, results, shop purchase, reload persistence, and next-stage unlock verified end to end.
 - [ ] All 12 stages and all 12 bosses cleared.
 - [ ] Final boss phases at 100%, 66%, 33%, and 15% verified.
-- [ ] Ending screen and campaign record verified after stage 12.
+- [x] Ending screen and campaign record verified after the stage 12 `finishStage()` flow.
 
 ## Alternate modes
 
@@ -65,9 +65,14 @@
 - Stress-mode alien shadows caused a render bottleneck; suppressing them restored approximately 60 FPS.
 - Pause quit labeling was incorrect; Q now returns to the appropriate menu.
 - HUD controls listed shoot and super on the wrong keys.
-- UI text used 2× resolution and selected labels used fractional scaling, causing resampling blur; text now stays at native resolution and the canvas scales in whole device pixels.
-- Missing favicon produced a console 404; an inline favicon now removes it.
+- UI text was resampled and mixed font families, causing blur and inconsistent lettering; text now uses one regular pixel font, renders at 4×, and is alpha-thresholded to game pixels. Canvas scaling uses integer physical-pixel scale at ≥2× and fractional fit below 2×.
+- Missing favicon produced a console 404; the bundled `branding/favicon.ico` now removes it.
 - Stage 10 boss HP and reward dipped below stage 9; Void Warden now follows the monotonic curve.
+- Manual canvas resizing left Phaser's cached pointer bounds stale; scale changes now refresh the input transform.
+- A 0% volume fill had no valid hit area; slider tracks now use explicit full-width rectangles.
+- Resuming pause left its overlay orphaned; the panel reference is now cleared only after destruction.
+- Training and Boss Test cash pickups could overwrite the campaign wallet; only campaign runs now write pickup cash to the save.
+- Boss HP bars used hard-coded thirds; phase ticks now follow each boss definition, including the final boss's 66%, 33%, and 15% thresholds.
 
 ## Follow-up manual pass
 
@@ -77,4 +82,4 @@
 - [ ] Play a full run through results, shop, and ending.
 - [ ] Test corrupted and unavailable `localStorage` fallbacks in-browser.
 - [ ] Repeat stress and scene restarts while watching memory and console output.
-- [ ] Validate integer scaling at small, standard, and large viewport sizes.
+- [x] Validate hybrid integer/fractional scaling and pixelated rendering at small, standard, and large viewport sizes.

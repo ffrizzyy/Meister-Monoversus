@@ -1,3 +1,4 @@
+import "@fontsource/pixelify-sans/latin-400.css";
 import Phaser from "phaser";
 import { BootScene } from "./core/phaser/boot";
 import { TitleScene } from "./scenes/title";
@@ -9,12 +10,14 @@ import { ShopScene } from "./scenes/shop";
 import { EndingScene } from "./scenes/ending";
 import { GAME_HEIGHT, GAME_WIDTH } from "./core/constants";
 
+await document.fonts.load('400 16px "Pixelify Sans"');
+
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: "game",
   width: GAME_WIDTH,
   height: GAME_HEIGHT,
-  backgroundColor: "#080b12",
+  backgroundColor: "#0b0e1a",
   pixelArt: true,
   roundPixels: true,
   antialias: false,
@@ -25,18 +28,37 @@ const game = new Phaser.Game({
   scene: [BootScene, TitleScene, CharSelectScene, StageSelectScene, StageScene, TrainingScene, BossTestScene, StressScene, ResultsScene, ShopScene, EndingScene],
 });
 
-function fitIntegerScale(): void {
+let observedCanvas: HTMLCanvasElement | null = null;
+
+function fitCanvasScale(): void {
+  if (!game.canvas) return;
   const deviceScale = window.devicePixelRatio || 1;
-  const pixelScale = Math.max(1, Math.floor(Math.min(
-    window.innerWidth * deviceScale / GAME_WIDTH,
-    window.innerHeight * deviceScale / GAME_HEIGHT,
-  )));
+  const fitScale = Math.min(window.innerWidth / GAME_WIDTH, window.innerHeight / GAME_HEIGHT);
+  const idealPixelScale = fitScale * deviceScale;
+  // Below 2x, integer-only scaling makes the 8px UI labels unreadable.
+  const pixelScale = idealPixelScale >= 2 ? Math.floor(idealPixelScale) : idealPixelScale;
   const scale = pixelScale / deviceScale;
-  game.canvas.style.width = `${GAME_WIDTH * scale}px`;
-  game.canvas.style.height = `${GAME_HEIGHT * scale}px`;
+  const width = `${GAME_WIDTH * scale}px`;
+  const height = `${GAME_HEIGHT * scale}px`;
+  if (game.canvas.style.width !== width) game.canvas.style.width = width;
+  if (game.canvas.style.height !== height) game.canvas.style.height = height;
   game.canvas.style.imageRendering = "pixelated";
+  // Phaser caches CSS bounds for pointer transforms, so manual scaling must refresh them.
+  game.scale.refresh();
 }
 
-window.addEventListener("resize", fitIntegerScale);
-fitIntegerScale();
+function observeCanvas(): void {
+  fitCanvasScale();
+  if (game.canvas && observedCanvas !== game.canvas) {
+    observedCanvas = game.canvas;
+    new ResizeObserver(fitCanvasScale).observe(game.canvas);
+  }
+}
+
+window.addEventListener("resize", observeCanvas);
+window.addEventListener("load", observeCanvas);
+game.events.once(Phaser.Core.Events.READY, observeCanvas);
+requestAnimationFrame(observeCanvas);
+window.setTimeout(observeCanvas, 0);
+observeCanvas();
 void game;

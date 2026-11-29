@@ -3,18 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#101524" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23101524'/%3E%3Cpath fill='%23f6c85f' d='M5 2h6v2h2v7h-2v3H5v-3H3V4h2z'/%3E%3Cpath fill='%23ff5d73' d='M5 7h2v2H5zm4 0h2v2H9z'/%3E%3C/svg%3E" />
+    <meta name="theme-color" content="#0B0E1A" />
+    <link rel="icon" href="./branding/favicon.ico" />
+    <link rel="apple-touch-icon" href="./branding/app-icon-green-512.png" />
     <title>Meister Monoversus</title>
     <style>
-      html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #080b12; }
+      html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0e1a; }
       body { display: grid; place-items: center; }
       #game { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
       canvas { display: block; image-rendering: crisp-edges; image-rendering: pixelated; }
+      .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     </style>
   </head>
   <body>
     <div id="game"></div>
+    <div id="game-a11y" class="sr-only"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

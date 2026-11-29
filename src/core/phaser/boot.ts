@@ -2,12 +2,17 @@ import Phaser from "phaser";
 import { createSession } from "./session";
 import { createGameTextures } from "../../presentation/sprites";
 import { GAME_HEIGHT, GAME_WIDTH } from "../constants";
-import { text } from "../../ui/helpers";
-import { COLORS } from "../../ui/theme";
+import { brandLogo, text } from "../../ui/helpers";
+import { COLORS, TYPE } from "../../ui/theme";
 
 export class BootScene extends Phaser.Scene {
   constructor() {
     super("boot");
+  }
+
+  preload(): void {
+    this.load.image("brand-logo", "branding/champion-primary.png");
+    this.load.image("brand-mask", "branding/hive-mask.png");
   }
 
   create(): void {
@@ -15,8 +20,8 @@ export class BootScene extends Phaser.Scene {
     this.registry.set("session", session);
     createGameTextures(this);
     this.cameras.main.setBackgroundColor(COLORS.background);
-    text(this, GAME_WIDTH / 2, GAME_HEIGHT / 2 - 8, "MEISTER MONOVERSUS", 18, COLORS.cash).setOrigin(0.5);
-    text(this, GAME_WIDTH / 2, GAME_HEIGHT / 2 + 18, "BUILDING THE FIGHT...", 8, COLORS.accent).setOrigin(0.5);
+    brandLogo(this, GAME_WIDTH / 2, GAME_HEIGHT / 2 - 30);
+    text(this, GAME_WIDTH / 2, GAME_HEIGHT / 2 + 20, "BUILDING THE FIGHT...", TYPE.body, COLORS.arc).setOrigin(0.5);
     const unlock = (): void => session.audio.unlock();
     this.input.keyboard?.on("keydown", unlock);
     this.input.on("pointerdown", unlock);

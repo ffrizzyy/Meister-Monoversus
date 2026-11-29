@@ -4,7 +4,7 @@ Format: `- [ ] ID: description` with Acceptance, Verify, Files. Each task is one
 
 ## M0: Setup
 - [ ] **T0.1 Scaffold project**
-  - Acceptance: Vite + TypeScript (strict) + Phaser 3 + Vitest + ESLint; blank scene renders at 384x216 integer-scaled.
+  - Acceptance: Vite + TypeScript (strict) + Phaser 3 + Vitest + ESLint; blank scene renders at 384x216 using integer physical-pixel scaling at ≥2× and fractional fit below 2×.
   - Verify: `npm run dev`, `npm run build`, `npm test`, `npx tsc --noEmit` all pass.
   - Files: `package.json`, `tsconfig.json`, `vite.config.ts`, `src/main.ts`, `src/core/phaser/boot.ts`
 - [ ] **T0.2 CI and deploy**
@@ -114,7 +114,7 @@ Format: `- [ ] ID: description` with Acceptance, Verify, Files. Each task is one
   - Files: `docs/playtest.md`, `ASSETS.md`, `docs/balance.md`
 
 ## M2 (expand after M1)
-Fighters 3-4 (speedster, tank; the four starters are then complete), stages 2-6 with the jungle environment, leaper and spitter types, five more bosses (grappler, summoner, plus variants; 6 total), stage select and unlock logic exercised with fixtures, palette normalization for mixed packs.
+Fighters 3-4 (speedster, tank; the four starters are then complete), stages 2-6 with the jungle environment, leaper and spitter types, five more bosses (grappler, summoner, plus variants; 6 total), stage select and unlock logic exercised with fixtures, procedural sprite expansion.
 
 ## M3 (expand after M2)
 Fighters 5-8 (martial, marksman, engineer, pyro; unlocking at stages 3, 6, 9, 12 with retroactive progress), stages 7-12 with hive and mothership, exploder and elite types, the stage 12 boss as the 4-phase final boss, ending screen, full audio pass, accessibility pass, final balance and performance pass.

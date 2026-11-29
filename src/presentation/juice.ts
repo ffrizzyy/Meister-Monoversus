@@ -1,5 +1,7 @@
 import Phaser from "phaser";
 import { FixedPool } from "../core/pool";
+import { COLORS } from "../ui/theme";
+import { text, type UiText } from "../ui/helpers";
 
 interface Particle {
   view: Phaser.GameObjects.Rectangle;
@@ -10,7 +12,7 @@ interface Particle {
 }
 
 interface DamageNumber {
-  view: Phaser.GameObjects.Text;
+  view: UiText;
   life: number;
 }
 
@@ -31,7 +33,7 @@ export class Juice {
       particle.view.setVisible(false);
     });
     this.numbers = new FixedPool(16, () => {
-      const number = { view: scene.add.text(0, 0, "", { fontFamily: "monospace", fontSize: "7px", color: "#ffffff" }).setResolution(1).setVisible(false).setDepth(90), life: 0 };
+      const number = { view: text(scene, 0, 0, "", 7, COLORS.white).setOrigin(0.5).setVisible(false).setDepth(90), life: 0 };
       this.allNumbers.push(number);
       return number;
     }, (number) => {
@@ -61,7 +63,7 @@ export class Juice {
     const number = this.numbers.acquire();
     if (!number) return;
     number.life = 0.65;
-    number.view.setText(String(damage)).setPosition(Math.round(x), Math.round(y)).setColor("#f6c85f").setVisible(true).setAlpha(1);
+    number.view.setText(String(damage)).setPosition(Math.round(x), Math.round(y)).setColor(COLORS.cash).setVisible(true).setAlpha(1);
   }
 
   update(deltaSeconds: number): void {
@@ -77,7 +79,7 @@ export class Juice {
     for (const number of this.allNumbers) {
       if (number.life <= 0) continue;
       number.life -= deltaSeconds;
-      number.view.y -= 18 * deltaSeconds;
+      number.view.y = Math.round(number.view.y - 18 * deltaSeconds);
       number.view.setAlpha(Math.max(0, number.life / 0.65));
       if (number.life <= 0) this.numbers.release(number);
     }

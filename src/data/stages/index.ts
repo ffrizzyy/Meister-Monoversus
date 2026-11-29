@@ -15,10 +15,10 @@ export interface EnvironmentDef {
 }
 
 export const ENVIRONMENTS: readonly EnvironmentDef[] = [
-  { id: "city", name: "Neon City", sky: 0x171a35, far: 0x30305c, mid: 0x24485c, ground: 0x18232e, fog: 0x6c5a8f, music: "city" },
-  { id: "jungle", name: "Viper Jungle", sky: 0x112d2b, far: 0x1f5145, mid: 0x2d6b45, ground: 0x173226, fog: 0x78a85c, music: "jungle" },
-  { id: "hive", name: "Alien Hive", sky: 0x28152f, far: 0x512449, mid: 0x743055, ground: 0x301a30, fog: 0xb6528d, music: "hive" },
-  { id: "mothership", name: "Mothership", sky: 0x0d1728, far: 0x213a58, mid: 0x35566f, ground: 0x152232, fog: 0x6ec6d8, music: "mothership" },
+  { id: "city", name: "Neon City", sky: 0x171a35, far: 0x30305c, mid: 0x24485c, ground: 0x18232e, fog: 0xff3d9a, music: "city" },
+  { id: "jungle", name: "Viper Jungle", sky: 0x112d2b, far: 0x1f5145, mid: 0x2d6b45, ground: 0x173226, fog: 0x2fd3a5, music: "jungle" },
+  { id: "hive", name: "Alien Hive", sky: 0x28152f, far: 0x512449, mid: 0x743055, ground: 0x301a30, fog: 0xb05cff, music: "hive" },
+  { id: "mothership", name: "Mothership", sky: 0x0d1728, far: 0x213a58, mid: 0x35566f, ground: 0x152232, fog: 0x9fd8ff, music: "mothership" },
 ];
 
 export interface StageDef {

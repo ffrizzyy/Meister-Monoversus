@@ -4,11 +4,8 @@ import type { SceneId } from "../core/sceneFlow";
 import { FIGHTERS } from "../data/fighters";
 import { STAGES, environmentById, stageById } from "../data/stages";
 import { createGameTextures } from "../presentation/sprites";
-import { panel as basePanel, text as baseText } from "../ui/helpers";
-import { COLORS } from "../ui/theme";
-
-const text = baseText as (scene: Phaser.Scene, x: number, y: number, value: string, size?: number, color?: number) => Phaser.GameObjects.Text;
-const panel = basePanel as (scene: Phaser.Scene, x: number, y: number, width: number, height: number, fill?: number, alpha?: number) => Phaser.GameObjects.Rectangle;
+import { brandMask, button, panel, text, type UiText } from "../ui/helpers";
+import { COLORS, TYPE } from "../ui/theme";
 
 function formatTime(frames: number): string {
   const totalSeconds = Math.max(0, Math.floor(frames / 60));
@@ -26,14 +23,14 @@ export class ResultsScene extends Phaser.Scene {
   private kills = 0;
   private timeFrames = 0;
   private newUnlocks: string[] = [];
-  private stageTitle!: Phaser.GameObjects.Text;
-  private stageSubtitle!: Phaser.GameObjects.Text;
-  private cashValue!: Phaser.GameObjects.Text;
-  private bonusValue!: Phaser.GameObjects.Text;
-  private killsValue!: Phaser.GameObjects.Text;
-  private timeValue!: Phaser.GameObjects.Text;
-  private unlockText!: Phaser.GameObjects.Text;
-  private continueText!: Phaser.GameObjects.Text;
+  private stageTitle!: UiText;
+  private stageSubtitle!: UiText;
+  private cashValue!: UiText;
+  private bonusValue!: UiText;
+  private killsValue!: UiText;
+  private timeValue!: UiText;
+  private unlockText!: UiText;
+  private continueText!: UiText;
 
   constructor() {
     super("results");
@@ -59,38 +56,43 @@ export class ResultsScene extends Phaser.Scene {
     this.add.image(0, 0, `${environment.id}-far`).setOrigin(0);
     this.add.image(0, 0, `${environment.id}-mid`).setOrigin(0);
     this.add.image(0, 0, `${environment.id}-ground`).setOrigin(0);
-    panel(this, 192, 108, 380, 204, COLORS.background, 0.76);
+    panel(this, 192, 108, 384, 216, COLORS.background, 0.8);
     this.createDisplay();
     this.bindKeyboard();
   }
 
   private createDisplay(): void {
-    text(this, 192, 12, "STAGE CLEAR", 16, COLORS.cash).setOrigin(0.5, 0);
-    this.stageTitle = text(this, 192, 34, this.stageName.toUpperCase(), 10, COLORS.text).setOrigin(0.5, 0);
-    this.stageSubtitle = text(this, 192, 48, `STAGE ${String(this.stageId).padStart(2, "0")}  /  ${environmentById(stageById(this.stageId).environment).name.toUpperCase()}`, 6, COLORS.muted).setOrigin(0.5, 0);
+    brandMask(this, 28, 20, 1);
+    text(this, 204, 8, "STAGE CLEAR", TYPE.display, COLORS.alien).setOrigin(0.5, 0);
+    this.add.rectangle(192, 35, 240, 2, COLORS.alien);
+    this.stageTitle = text(this, 192, 40, this.stageName.toUpperCase(), TYPE.heading, COLORS.text).setOrigin(0.5, 0);
+    this.stageSubtitle = text(this, 192, 58, `STAGE ${String(this.stageId).padStart(2, "0")}  /  ${environmentById(stageById(this.stageId).environment).name.toUpperCase()}`, TYPE.tiny, COLORS.muted).setOrigin(0.5, 0);
 
-    panel(this, 192, 104, 290, 74, COLORS.panel, 0.97);
-    text(this, 57, 73, "CASH EARNED", 6, COLORS.muted);
-    this.cashValue = text(this, 57, 84, `$${this.cashEarned}`, 13, COLORS.cash);
-    text(this, 202, 73, "CLEAR BONUS", 6, COLORS.muted);
-    this.bonusValue = text(this, 202, 84, `$${this.bonus}`, 13, COLORS.health);
-    text(this, 57, 111, "KILLS", 6, COLORS.muted);
-    this.killsValue = text(this, 57, 122, String(this.kills), 11, COLORS.text);
-    text(this, 202, 111, "TIME", 6, COLORS.muted);
-    this.timeValue = text(this, 202, 122, formatTime(this.timeFrames), 11, COLORS.text);
+    panel(this, 192, 106, 360, 76, COLORS.panelDeep);
+    this.add.rectangle(192, 68, 360, 2, COLORS.accent);
+    this.add.rectangle(192, 105, 2, 66, COLORS.border);
+    this.add.rectangle(192, 113, 344, 2, COLORS.border);
+    text(this, 28, 77, "CASH EARNED", TYPE.tiny, COLORS.muted);
+    this.cashValue = text(this, 28, 89, `$${this.cashEarned}`, TYPE.title, COLORS.cash);
+    text(this, 204, 77, "CLEAR BONUS", TYPE.tiny, COLORS.muted);
+    this.bonusValue = text(this, 204, 89, `$${this.bonus}`, TYPE.title, COLORS.health);
+    text(this, 28, 117, "KILLS", TYPE.tiny, COLORS.muted);
+    this.killsValue = text(this, 28, 127, String(this.kills), TYPE.heading, COLORS.text);
+    text(this, 204, 117, "TIME", TYPE.tiny, COLORS.muted);
+    this.timeValue = text(this, 204, 127, formatTime(this.timeFrames), TYPE.heading, COLORS.text);
 
-    panel(this, 192, 159, 290, 37, COLORS.panel, 0.97);
-    text(this, 57, 145, "NEW UNLOCKS", 6, COLORS.accent);
+    panel(this, 192, 167, 360, 34, COLORS.panel);
+    text(this, 24, 155, "NEW UNLOCKS", TYPE.tiny, COLORS.accent);
     const unlockNames = this.newUnlocks.map((name) => FIGHTERS.find((fighter) => fighter.id === name || fighter.name === name)?.name ?? name.replaceAll("-", " ").toUpperCase());
-    this.unlockText = text(this, 57, 156, unlockNames.length > 0 ? unlockNames.join(" / ").toUpperCase() : "NONE", 7, unlockNames.length > 0 ? COLORS.cash : COLORS.muted)
-      .setWordWrapWidth(260);
+    this.unlockText = text(this, 24, 166, unlockNames.length > 0 ? unlockNames.join(" / ").toUpperCase() : "NONE", TYPE.body, unlockNames.length > 0 ? COLORS.cash : COLORS.muted)
+      .setWordWrapWidth(336);
 
-    this.continueText = text(this, 192, 188, this.stageId === 12 ? "ENTER: FINAL VICTORY" : "ENTER: UPGRADE SHOP", 7, COLORS.cash).setOrigin(0.5, 0);
-    this.continueText.setInteractive({ useHandCursor: true });
-    this.continueText.on("pointerdown", () => this.continueCampaign());
-    const stageSelect = text(this, 192, 199, "S / ESC: STAGE SELECT", 6, COLORS.text).setOrigin(0.5, 0);
-    stageSelect.setInteractive({ useHandCursor: true });
-    stageSelect.on("pointerdown", () => this.go("stage-select"));
+    const continueButton = button(this, 104, 194, 184, 20, this.stageId === 12 ? "ENTER: FINAL VICTORY" : "ENTER: UPGRADE SHOP", () => this.continueCampaign(), COLORS.alien, true);
+    this.continueText = continueButton.label;
+    button(this, 288, 194, 168, 20, "S / ESC: STAGE SELECT", () => {
+      this.session.audio.playSfx("select");
+      this.go("stage-select");
+    }, COLORS.accent);
   }
 
   private bindKeyboard(): void {

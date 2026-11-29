@@ -1,6 +1,7 @@
 import { SAVE_KEY } from "../core/constants";
 import { emptyUpgradeRanks, MAX_UPGRADE_TIER, UPGRADES, type UpgradeId } from "../data/upgrades";
 import { FIGHTERS } from "../data/fighters";
+import { WAVE_TABLES } from "../data/waves";
 
 export const SAVE_VERSION = 1;
 
@@ -69,15 +70,18 @@ function normalizeSettings(value: unknown): GameSettings {
   };
 }
 
-function normalizeCheckpoint(value: unknown): CheckpointSnapshot | null {
+function normalizeCheckpoint(value: unknown, unlockedFighters: ReadonlySet<string>): CheckpointSnapshot | null {
   if (!value || typeof value !== "object") return null;
   const checkpoint = value as Partial<CheckpointSnapshot>;
   if (typeof checkpoint.stageId !== "number" || typeof checkpoint.fighterId !== "string") return null;
+  const stageId = Math.round(finiteNumber(checkpoint.stageId, 1, 1, 12));
+  if (!FIGHTERS.some((fighter) => fighter.id === checkpoint.fighterId) || !unlockedFighters.has(checkpoint.fighterId)) return null;
+  const maxWaveIndex = Math.max(0, (WAVE_TABLES[stageId - 1]?.waves.length ?? 1) - 1);
   return {
-    stageId: Math.round(finiteNumber(checkpoint.stageId, 1, 1, 12)),
-    waveIndex: Math.round(finiteNumber(checkpoint.waveIndex, 0)),
+    stageId,
+    waveIndex: Math.round(finiteNumber(checkpoint.waveIndex, 0, 0, maxWaveIndex)),
     fighterId: checkpoint.fighterId,
-    hp: finiteNumber(checkpoint.hp, 1),
+    hp: finiteNumber(checkpoint.hp, 1, 1),
     meter: finiteNumber(checkpoint.meter, 0, 0, 100),
     ammo: finiteNumber(checkpoint.ammo, 0),
     cash: finiteNumber(checkpoint.cash, 0),
@@ -107,15 +111,19 @@ export function migrateSave(value: unknown): SaveData {
   const unlockedFighters = Array.isArray(raw.unlockedFighters)
     ? raw.unlockedFighters.filter((id): id is string => typeof id === "string" && FIGHTERS.some((fighter) => fighter.id === id))
     : fresh.unlockedFighters;
+  const availableFighters = [...new Set([...fresh.unlockedFighters, ...unlockedFighters])];
+  const selectedFighter = typeof raw.selectedFighter === "string" && availableFighters.includes(raw.selectedFighter)
+    ? raw.selectedFighter
+    : fresh.selectedFighter;
   return {
     ...fresh,
     cash: Math.round(finiteNumber(raw.cash, 0)),
     upgrades,
     clearedStages,
-    unlockedFighters: [...new Set([...fresh.unlockedFighters, ...unlockedFighters])],
-    selectedFighter: typeof raw.selectedFighter === "string" && FIGHTERS.some((fighter) => fighter.id === raw.selectedFighter) ? raw.selectedFighter : fresh.selectedFighter,
+    unlockedFighters: availableFighters,
+    selectedFighter,
     settings: normalizeSettings(raw.settings),
-    checkpoint: normalizeCheckpoint(raw.checkpoint),
+    checkpoint: normalizeCheckpoint(raw.checkpoint, new Set(availableFighters)),
     healingItems: Math.round(finiteNumber(raw.healingItems, 0, 0, 99)),
   };
 }

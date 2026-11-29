@@ -1,6 +1,6 @@
 # Assets
 
-Meister Monoversus uses procedurally generated assets so the static build has no external art, font, or audio downloads.
+Meister Monoversus uses procedurally generated gameplay visuals and audio. The static build also bundles Pixelify Sans 400 and PNG/ICO branding assets, with no external art, font, or audio downloads.
 
 ## Visual assets
 
@@ -10,7 +10,9 @@ Meister Monoversus uses procedurally generated assets so the static build has no
 | Enemy and boss sprites | Generated at runtime from enemy/boss colors and scale | Original project-generated pixel art |
 | City, jungle, hive, and mothership layers | Generated at runtime as pixel textures | Original project-generated pixel art |
 | HUD panels, bars, particles, damage numbers, and beams | Phaser primitives and generated textures | Original project-generated presentation |
-| Favicon | Inline SVG in `index.html` | Original project-generated icon |
+| Official champion logo and mask | `public/branding/champion-primary.png` and `public/branding/hive-mask.png` | User-supplied branding |
+| Favicon | `public/branding/favicon.ico`, referenced by `index.html` | Bundled icon |
+| Bundled app icon | `public/branding/app-icon-green-512.png` | Bundled icon |
 
 No third-party sprite packs, photographs, textures, or downloaded illustrations are included.
 
@@ -25,9 +27,9 @@ Audio starts only after a browser gesture. Volume, mute, and audio preferences a
 
 ## Fonts and runtime
 
-- UI text uses the browser’s monospace font stack; no font files are bundled.
+- All UI labels use bundled Pixelify Sans 400 through `src/ui/pixelText.ts`; Press Start 2P is removed. Text is rendered at 4× and alpha-thresholded to game pixels.
 - Phaser is consumed as an npm dependency and is not copied into this asset inventory.
 
 ## Regeneration
 
-Textures are regenerated automatically when a scene creates its presentation objects. There are no binary source assets to rebuild or replace.
+Gameplay textures regenerate at scene creation. Bundled font and branding files are static and require no regeneration.

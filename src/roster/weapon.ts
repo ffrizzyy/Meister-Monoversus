@@ -233,6 +233,10 @@ export class DeployablePool {
     });
   }
 
+  get active(): number {
+    return this.pool.active;
+  }
+
   spawn(x: number, y: number): Deployable | null {
     const deployable = this.pool.acquire();
     if (!deployable) return null;

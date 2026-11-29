@@ -6,11 +6,8 @@ import { UPGRADES } from "../data/upgrades";
 import { STAGES } from "../data/stages";
 import { createGameTextures } from "../presentation/sprites";
 import { unlockedFighters } from "../roster/unlock";
-import { panel as basePanel, text as baseText } from "../ui/helpers";
-import { COLORS } from "../ui/theme";
-
-const text = baseText as (scene: Phaser.Scene, x: number, y: number, value: string, size?: number, color?: number) => Phaser.GameObjects.Text;
-const panel = basePanel as (scene: Phaser.Scene, x: number, y: number, width: number, height: number, fill?: number, alpha?: number) => Phaser.GameObjects.Rectangle;
+import { brandMask, button, panel, portrait, text } from "../ui/helpers";
+import { COLORS, TYPE } from "../ui/theme";
 
 function formatTime(frames: number): string {
   const totalSeconds = Math.max(0, Math.floor(frames / 60));
@@ -33,7 +30,7 @@ export class EndingScene extends Phaser.Scene {
     this.add.image(0, 0, "mothership-far").setOrigin(0);
     this.add.image(0, 0, "mothership-mid").setOrigin(0);
     this.add.image(0, 0, "mothership-ground").setOrigin(0);
-    panel(this, 192, 108, 380, 204, COLORS.background, 0.76);
+    panel(this, 192, 108, 384, 216, COLORS.background, 0.8);
     this.createDisplay();
     this.bindKeyboard();
   }
@@ -49,38 +46,44 @@ export class EndingScene extends Phaser.Scene {
       for (const upgrade of UPGRADES) upgradeTiers += Number(ranks[upgrade.id] ?? 0);
     }
 
-    text(this, 192, 10, "VICTORY", 20, COLORS.cash).setOrigin(0.5, 0);
-    text(this, 192, 34, "THE MONOVERSUS IS YOURS", 8, COLORS.accent).setOrigin(0.5, 0);
-    text(this, 192, 47, "THE THRONE FALLS. THE CITY CAN BREATHE AGAIN.", 6, COLORS.muted).setOrigin(0.5, 0);
+    brandMask(this, 36, 20, 2);
+    text(this, 208, 8, "VICTORY", TYPE.display, COLORS.alien).setOrigin(0.5, 0);
+    this.add.rectangle(192, 35, 180, 2, COLORS.alien);
+    text(this, 192, 40, "THE MONOVERSUS IS YOURS", TYPE.heading, COLORS.arc).setOrigin(0.5, 0);
+    text(this, 192, 58, "THE THRONE FALLS. THE CITY CAN BREATHE AGAIN.", TYPE.tiny, COLORS.muted).setOrigin(0.5, 0);
 
-    panel(this, 104, 115, 176, 104, COLORS.panel, 0.96);
-    this.add.image(104, 91, `${fighter.id}-idle`).setScale(1.7);
-    text(this, 104, 123, fighter.name.toUpperCase(), 9, COLORS.text).setOrigin(0.5, 0);
-    text(this, 104, 136, `${fighter.archetype.toUpperCase()} CHAMPION`, 6, COLORS.accent).setOrigin(0.5, 0);
-    text(this, 104, 150, `FINAL STAGE: ${result?.stageName.toUpperCase() ?? STAGES[11]!.name.toUpperCase()}`, 6, COLORS.muted).setOrigin(0.5, 0);
-    text(this, 104, 163, `KILLS ${result?.kills ?? 0}  TIME ${formatTime(result?.timeFrames ?? 0)}`, 6, COLORS.text).setOrigin(0.5, 0);
-    text(this, 104, 178, "THANK YOU FOR PLAYING", 6, COLORS.cash).setOrigin(0.5, 0);
+    panel(this, 104, 126, 176, 112, COLORS.panelDeep);
+    this.add.rectangle(104, 70, 176, 2, COLORS.cash);
+    portrait(this, 104, 102, `${fighter.id}-idle`, 2).setCrop(8, 8, 24, 24);
+    text(this, 104, 128, fighter.name.toUpperCase(), TYPE.heading, COLORS.text).setOrigin(0.5, 0);
+    text(this, 104, 142, `${fighter.archetype.toUpperCase()} CHAMPION`, TYPE.tiny, COLORS.accent).setOrigin(0.5, 0);
+    text(this, 104, 152, `FINAL: ${result?.stageName.toUpperCase() ?? STAGES[11]!.name.toUpperCase()}`, TYPE.tiny, COLORS.muted).setOrigin(0.5, 0);
+    text(this, 104, 162, `KILLS ${result?.kills ?? 0}  TIME ${formatTime(result?.timeFrames ?? 0)}`, TYPE.tiny, COLORS.text).setOrigin(0.5, 0);
+    text(this, 104, 172, "THANK YOU FOR PLAYING", TYPE.tiny, COLORS.cash).setOrigin(0.5, 0);
 
-    panel(this, 278, 115, 162, 104, COLORS.panel, 0.96);
-    text(this, 205, 72, "CAMPAIGN RECORD", 7, COLORS.cash);
-    this.addStat(205, 88, "STAGES CLEARED", `${save.clearedStages.length} / 12`, COLORS.health);
-    this.addStat(205, 104, "FIGHTERS UNLOCKED", `${unlockedFighters(save).length} / 8`, COLORS.accent);
-    this.addStat(205, 120, "CASH REMAINING", `$${save.cash}`, COLORS.cash);
-    this.addStat(205, 136, "UPGRADE TIERS", String(upgradeTiers), COLORS.meter);
-    this.addStat(205, 152, "HEALING ITEMS", String(save.healingItems), COLORS.health);
-    this.addStat(205, 168, "FINAL CLEAR BONUS", `$${result?.bonus ?? 0}`, COLORS.cash);
+    panel(this, 286, 126, 172, 112, COLORS.panel);
+    this.add.rectangle(286, 70, 172, 2, COLORS.accent);
+    text(this, 212, 78, "CAMPAIGN RECORD", TYPE.body, COLORS.cash);
+    this.addStat(212, 94, "STAGES CLEARED", `${save.clearedStages.length} / 12`, COLORS.health);
+    this.addStat(212, 108, "FIGHTERS UNLOCKED", `${unlockedFighters(save).length} / 8`, COLORS.accent);
+    this.addStat(212, 122, "CASH REMAINING", `$${save.cash}`, COLORS.cash);
+    this.addStat(212, 136, "UPGRADE TIERS", String(upgradeTiers), COLORS.meter);
+    this.addStat(212, 150, "HEALING ITEMS", String(save.healingItems), COLORS.health);
+    this.addStat(212, 164, "FINAL CLEAR BONUS", `$${result?.bonus ?? 0}`, COLORS.cash);
 
-    const title = text(this, 192, 187, "ENTER: TITLE", 7, COLORS.cash).setOrigin(0.5, 0);
-    title.setInteractive({ useHandCursor: true });
-    title.on("pointerdown", () => this.go("title"));
-    const stages = text(this, 192, 199, "R: STAGE SELECT", 6, COLORS.text).setOrigin(0.5, 0);
-    stages.setInteractive({ useHandCursor: true });
-    stages.on("pointerdown", () => this.go("stage-select"));
+    button(this, 80, 194, 136, 20, "ENTER: TITLE", () => {
+      this.session.audio.playSfx("confirm");
+      this.go("title");
+    }, COLORS.alien, true);
+    button(this, 304, 194, 136, 20, "R / ESC: STAGE SELECT", () => {
+      this.session.audio.playSfx("select");
+      this.go("stage-select");
+    }, COLORS.accent);
   }
 
   private addStat(x: number, y: number, label: string, value: string, color: number): void {
-    text(this, x, y, label, 6, COLORS.muted);
-    text(this, 353, y, value, 7, color).setOrigin(1, 0);
+    text(this, x, y, label, TYPE.tiny, COLORS.muted);
+    text(this, 356, y, value, TYPE.body, color).setOrigin(1, 0);
   }
 
   private bindKeyboard(): void {
@@ -96,6 +99,7 @@ export class EndingScene extends Phaser.Scene {
           break;
         case "r":
         case "R":
+        case "Escape":
           this.session.audio.playSfx("select");
           this.go("stage-select");
           break;

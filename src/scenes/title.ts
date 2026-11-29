@@ -3,8 +3,8 @@ import { sessionFromRegistry, type GameSession } from "../core/phaser/session";
 import type { SceneId } from "../core/sceneFlow";
 import { FIGHTERS } from "../data/fighters";
 import { createGameTextures } from "../presentation/sprites";
-import { bar, panel as basePanel, setHover, text as baseText } from "../ui/helpers";
-import { COLORS } from "../ui/theme";
+import { brandLogo, meter, panel, portrait, setMeter, text, type UiText } from "../ui/helpers";
+import { COLORS, TYPE } from "../ui/theme";
 import { unlockedFighters } from "../roster/unlock";
 
 const MENU = [
@@ -19,27 +19,27 @@ const MENU = [
 
 const SETTINGS_LABELS = ["MASTER", "MUSIC", "SFX", "SCREEN SHAKE", "DAMAGE NUMBERS"] as const;
 
-const text = baseText as (scene: Phaser.Scene, x: number, y: number, value: string, size?: number, color?: number) => Phaser.GameObjects.Text;
-const panel = basePanel as (scene: Phaser.Scene, x: number, y: number, width: number, height: number, fill?: number, alpha?: number) => Phaser.GameObjects.Rectangle;
-
 export class TitleScene extends Phaser.Scene {
   private session!: GameSession;
   private selected = 0;
   private resetArmed = false;
   private settingsOpen = false;
   private settingsSelected = 0;
-  private menuLabels: Phaser.GameObjects.Text[] = [];
-  private prompt!: Phaser.GameObjects.Text;
-  private recordName!: Phaser.GameObjects.Text;
+  private menuLabels: UiText[] = [];
+  private menuRows: Phaser.GameObjects.Rectangle[] = [];
+  private menuMarkers: UiText[] = [];
+  private prompt!: UiText;
+  private recordName!: UiText;
   private recordPortrait!: Phaser.GameObjects.Image;
-  private recordProgress!: Phaser.GameObjects.Text;
+  private recordArchetype!: UiText;
+  private recordProgress!: UiText;
   private settingsOverlay!: Phaser.GameObjects.Container;
   private settingRows: Phaser.GameObjects.Rectangle[] = [];
-  private settingLabels: Phaser.GameObjects.Text[] = [];
+  private settingLabels: UiText[] = [];
   private sliderFills: Phaser.GameObjects.Rectangle[] = [];
-  private sliderValues: Phaser.GameObjects.Text[] = [];
-  private toggleValues: Phaser.GameObjects.Text[] = [];
-  private muteLabel!: Phaser.GameObjects.Text;
+  private sliderValues: UiText[] = [];
+  private toggleValues: UiText[] = [];
+  private muteLabel!: UiText;
 
   constructor() {
     super("title");
@@ -51,6 +51,9 @@ export class TitleScene extends Phaser.Scene {
     this.resetArmed = false;
     this.settingsOpen = false;
     this.settingsSelected = 0;
+    this.menuLabels = [];
+    this.menuRows = [];
+    this.menuMarkers = [];
     this.settingRows = [];
     this.settingLabels = [];
     this.sliderFills = [];
@@ -73,92 +76,108 @@ export class TitleScene extends Phaser.Scene {
     this.add.image(0, 0, "city-far").setOrigin(0);
     this.add.image(0, 0, "city-mid").setOrigin(0);
     this.add.image(0, 0, "city-ground").setOrigin(0);
-    panel(this, 192, 108, 376, 200, COLORS.background, 0.66);
-    panel(this, 103, 108, 190, 168, COLORS.panel, 0.9);
+    panel(this, 192, 108, 384, 216, COLORS.background, 0.72);
+    panel(this, 107, 128, 190, 124, COLORS.panelDeep);
+    panel(this, 290, 128, 164, 124, COLORS.panel);
+    this.add.rectangle(107, 66, 190, 2, COLORS.cash);
+    this.add.rectangle(290, 66, 164, 2, COLORS.accent);
   }
 
   private createHeader(): void {
-    text(this, 22, 10, "MEISTER", 20, COLORS.cash);
-    text(this, 22, 32, "MONOVERSUS", 14, COLORS.accent);
-    text(this, 23, 50, "PIXEL BRAWLER CAMPAIGN", 6, COLORS.muted);
+    brandLogo(this, 192, 8);
+    text(this, 192, 51, "PIXEL BRAWLER CAMPAIGN", TYPE.label, COLORS.muted).setOrigin(0.5, 0);
   }
 
   private createMenu(): void {
-    this.menuLabels = MENU.map((entry, index) => {
-      const label = text(this, 48, 70 + index * 15, entry.label, 8);
-      label.setInteractive({ useHandCursor: true });
-      label.on("pointerover", () => this.selectMenu(index));
-      label.on("pointerdown", () => this.activateMenu(index));
-      return label;
+    MENU.forEach((entry, index) => {
+      const y = 72 + index * 15;
+      const row = panel(this, 107, y + 3, 178, 14, COLORS.panel);
+      row.setInteractive({ useHandCursor: true });
+      row.on("pointerover", () => this.selectMenu(index));
+      row.on("pointerdown", () => this.activateMenu(index));
+      const marker = text(this, 28, y - 2, ">", TYPE.heading, COLORS.alien).setVisible(false);
+      const label = text(this, 44, y - 4, entry.label, TYPE.label);
+      this.menuRows.push(row);
+      this.menuMarkers.push(marker);
+      this.menuLabels.push(label);
     });
-    this.prompt = text(this, 22, 181, "ARROWS + ENTER TO SELECT", 6, COLORS.muted);
-    text(this, 22, 194, "UP/DOWN NAVIGATE   ENTER CHOOSE", 6, COLORS.text);
+    this.prompt = text(this, 22, 174, "ARROWS + ENTER TO SELECT", TYPE.tiny, COLORS.muted);
+    text(this, 22, 202, "UP/DOWN NAVIGATE   ENTER CHOOSE", TYPE.tiny, COLORS.text);
   }
 
   private createRecord(): void {
-    panel(this, 292, 105, 164, 122, COLORS.panel, 0.96);
-    text(this, 216, 52, "CAMPAIGN RECORD", 7, COLORS.cash);
+    text(this, 246, 72, "CAMPAIGN RECORD", TYPE.label, COLORS.cash);
     const fighter = FIGHTERS.find((candidate) => candidate.id === this.session.store.save.selectedFighter) ?? FIGHTERS[0]!;
-    this.recordPortrait = this.add.image(226, 84, `${fighter.id}-idle`).setScale(0.9);
-    this.recordName = text(this, 253, 69, fighter.name.toUpperCase(), 7);
-    this.recordProgress = text(this, 253, 81, `${fighter.archetype.toUpperCase()}`, 6, COLORS.muted);
-    text(this, 216, 111, "STAGES CLEARED", 6, COLORS.muted);
-    this.recordProgress = text(this, 216, 122, `${this.session.store.save.clearedStages.length} / 12`, 10, COLORS.health);
-    text(this, 216, 140, `CASH $${this.session.store.save.cash}`, 7, COLORS.cash);
-    text(this, 216, 154, `FIGHTERS ${unlockedFighters(this.session.store.save).length} / 8`, 6, COLORS.text);
-    text(this, 216, 169, "SAVE: LOCAL", 6, COLORS.muted);
+    this.recordPortrait = portrait(this, 226, 94, `${fighter.id}-idle`);
+    this.recordName = text(this, 250, 82, fighter.name.toUpperCase(), TYPE.label);
+    this.recordArchetype = text(this, 250, 97, fighter.archetype.toUpperCase(), TYPE.tiny, COLORS.muted);
+    text(this, 216, 113, "STAGES CLEARED", TYPE.tiny, COLORS.muted);
+    this.recordProgress = text(this, 216, 123, `${this.session.store.save.clearedStages.length} / 12`, TYPE.title, COLORS.health);
+    text(this, 216, 147, `CASH $${this.session.store.save.cash}`, TYPE.label, COLORS.cash);
+    text(this, 216, 159, `FIGHTERS ${unlockedFighters(this.session.store.save).length} / 8`, TYPE.tiny, COLORS.text);
+    text(this, 216, 171, "SAVE: LOCAL", TYPE.tiny, COLORS.muted);
   }
 
   private createSettings(): void {
     const objects: Phaser.GameObjects.GameObject[] = [];
-    objects.push(panel(this, 192, 108, 360, 200, COLORS.background, 0.98));
-    objects.push(text(this, 22, 10, "SETTINGS", 12, COLORS.cash));
-    objects.push(text(this, 362, 14, "ESC BACK", 6, COLORS.muted).setOrigin(1, 0));
+    const overlay = panel(this, 192, 108, 360, 200, COLORS.panelDeep);
+    objects.push(overlay.getData("panelShadow") as Phaser.GameObjects.Rectangle, overlay);
+    objects.push(text(this, 22, 18, "SETTINGS", TYPE.title, COLORS.cash));
+    objects.push(text(this, 362, 22, "ESC BACK", TYPE.tiny, COLORS.muted).setOrigin(1, 0));
 
     for (let index = 0; index < SETTINGS_LABELS.length; index += 1) {
-      const y = 43 + index * 25;
-      const row = panel(this, 192, y + 7, 340, 21, COLORS.panelLight, 0.65);
+      const centerY = 52 + index * 24;
+      const row = panel(this, 192, centerY, 340, 20, COLORS.panel);
       row.setInteractive({ useHandCursor: true });
+      row.on("pointerover", () => {
+        this.settingsSelected = index;
+        this.renderSettings();
+      });
       row.on("pointerdown", () => {
         this.settingsSelected = index;
         if (index >= 3) this.adjustSetting(index, 0);
         this.renderSettings();
       });
-      const label = text(this, 26, y, SETTINGS_LABELS[index]!, 7);
-      objects.push(row, label);
+      const label = text(this, 26, centerY - 8, SETTINGS_LABELS[index]!, TYPE.label);
+      objects.push(row.getData("panelShadow") as Phaser.GameObjects.Rectangle, row, label);
       this.settingRows.push(row);
       this.settingLabels.push(label);
 
       if (index < 3) {
         const key = (["masterVolume", "musicVolume", "sfxVolume"] as const)[index]!;
         const value = this.session.store.save.settings[key];
-        const back = bar(this, 114, y + 8, 154, 6, COLORS.healthBack);
-        const fill = bar(this, 114, y + 8, Math.max(1, 154 * value), 6, index === 0 ? COLORS.cash : COLORS.accent);
-        const readout = text(this, 286, y + 1, `${Math.round(value * 100)}%`, 7);
-        back.setInteractive({ useHandCursor: true });
-        back.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
+        const fill = meter(this, 112, centerY + 4, 154, 10, index === 0 ? COLORS.gold : COLORS.arc);
+        const frame = fill.getData("meterFrame") as Phaser.GameObjects.Rectangle;
+        setMeter(fill, value);
+        const readout = text(this, 286, centerY - 8, `${Math.round(value * 100)}%`, TYPE.label);
+        const adjustVolume = (pointer: Phaser.Input.Pointer): void => {
           this.settingsSelected = index;
-          this.session.store.save.settings[key] = Phaser.Math.Clamp((pointer.x - 114) / 154, 0, 1);
+          this.session.store.save.settings[key] = Phaser.Math.Clamp((pointer.x - 112) / 154, 0, 1);
           this.persistSettings();
           this.renderSettings();
-        });
-        objects.push(back, fill, readout);
+        };
+        const hitArea = new Phaser.Geom.Rectangle(0, 0, 154, 10);
+        for (const track of [frame, fill]) {
+          track.setInteractive({ hitArea, hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true });
+          track.on("pointerdown", adjustVolume);
+        }
+        objects.push(frame, fill, readout);
         this.sliderFills.push(fill);
         this.sliderValues.push(readout);
       } else {
         const value = index === 3 ? this.session.store.save.settings.screenShake : this.session.store.save.settings.damageNumbers;
-        const readout = text(this, 286, y + 1, value ? "ON" : "OFF", 7, value ? COLORS.health : COLORS.danger);
+        const readout = text(this, 286, centerY - 8, value ? "ON" : "OFF", TYPE.label, value ? COLORS.health : COLORS.danger);
         objects.push(readout);
         this.toggleValues.push(readout);
       }
     }
 
-    this.muteLabel = text(this, 128, 178, "M: MUTE", 6, COLORS.accent);
+    this.muteLabel = text(this, 192, 172, "M: MUTE", TYPE.label, COLORS.accent).setOrigin(0.5, 0);
     this.muteLabel.setInteractive({ useHandCursor: true });
     this.muteLabel.on("pointerdown", () => this.toggleMute());
     objects.push(this.muteLabel);
-    objects.push(text(this, 22, 192, "UP/DOWN SELECT   LEFT/RIGHT ADJUST   ENTER TOGGLE", 6, COLORS.text));
-    this.settingsOverlay = this.add.container(0, 0, objects).setDepth(20).setVisible(false);
+    objects.push(text(this, 22, 192, "UP/DOWN SELECT   LEFT/RIGHT ADJUST   ENTER TOGGLE", TYPE.tiny, COLORS.text));
+    this.settingsOverlay = this.add.container(0, 0, objects).setDepth(30).setVisible(false);
   }
 
   private bindKeyboard(): void {
@@ -249,10 +268,9 @@ export class TitleScene extends Phaser.Scene {
   }
 
   private toggleMute(): void {
-    const muted = this.session.audio.toggleMute();
+    this.session.audio.toggleMute();
     this.session.audio.playSfx("select");
     this.renderSettings();
-    this.muteLabel.setText(muted ? "M: UNMUTE" : "M: MUTE");
   }
 
   private selectMenu(index: number): void {
@@ -276,7 +294,7 @@ export class TitleScene extends Phaser.Scene {
     const entry = MENU[index]!;
     if (entry.target) {
       this.session.audio.playSfx("confirm");
-      this.go(entry.target);
+      this.go(entry.target, { fighterId: this.session.store.save.selectedFighter });
       return;
     }
     if (index === 5) {
@@ -288,7 +306,7 @@ export class TitleScene extends Phaser.Scene {
     }
     if (!this.resetArmed) {
       this.resetArmed = true;
-      this.prompt.setText("PRESS ENTER AGAIN TO RESET SAVE").setColor("#ff5d73");
+      this.prompt.setText("ENTER AGAIN TO RESET SAVE").setColor(COLORS.danger);
       this.session.audio.playSfx("hurt");
       return;
     }
@@ -302,8 +320,15 @@ export class TitleScene extends Phaser.Scene {
   }
 
   private renderMenu(): void {
-    this.menuLabels.forEach((label, index) => setHover(label, index === this.selected));
-    if (!this.resetArmed) this.prompt.setText("ARROWS + ENTER TO SELECT").setColor("#9aa7bd");
+    this.menuLabels.forEach((label, index) => {
+      const selected = index === this.selected;
+      const highlight = index === MENU.length - 1 ? COLORS.impact : COLORS.alien;
+      label.setColor(selected ? COLORS.void : COLORS.text);
+      this.menuRows[index]!.setFillStyle(selected ? highlight : COLORS.panel, 1)
+        .setStrokeStyle(2, selected ? COLORS.void : COLORS.border, 1);
+      this.menuMarkers[index]!.setVisible(selected).setColor(COLORS.void);
+    });
+    if (!this.resetArmed) this.prompt.setText("ARROWS + ENTER TO SELECT").setColor(COLORS.muted);
   }
 
   private renderSettings(): void {
@@ -312,23 +337,23 @@ export class TitleScene extends Phaser.Scene {
     const toggles = [settings.screenShake, settings.damageNumbers];
     for (let index = 0; index < SETTINGS_LABELS.length; index += 1) {
       const selected = index === this.settingsSelected;
-      this.settingRows[index]!.setFillStyle(selected ? COLORS.panelLight : COLORS.panel, selected ? 1 : 0.65)
-        .setStrokeStyle(1, selected ? COLORS.cash : COLORS.border, selected ? 1 : 0.5);
-      setHover(this.settingLabels[index]!, selected);
+      this.settingRows[index]!.setFillStyle(selected ? COLORS.alien : COLORS.panel, 1)
+        .setStrokeStyle(2, selected ? COLORS.void : COLORS.border, 1);
+      this.settingLabels[index]!.setColor(selected ? COLORS.void : COLORS.text);
     }
     values.forEach((value, index) => {
-      this.sliderFills[index]!.setSize(Math.max(1, 154 * value), 6);
+      setMeter(this.sliderFills[index]!, value);
       this.sliderValues[index]!.setText(`${Math.round(value * 100)}%`);
     });
     toggles.forEach((value, index) => {
-      this.toggleValues[index]!.setText(value ? "ON" : "OFF").setColor(value ? "#63e6be" : "#ff5d73");
+      this.toggleValues[index]!.setText(value ? "ON" : "OFF").setColor(value ? COLORS.health : COLORS.danger);
     });
     this.muteLabel.setText(this.session.audio.muted ? "M: UNMUTE" : "M: MUTE");
   }
 
-  private go(next: SceneId): void {
+  private go(next: SceneId, data?: object): void {
     if (!this.session.flow.can(next)) return;
     this.session.flow.transition(next);
-    this.scene.start(next);
+    this.scene.start(next, data);
   }
 }

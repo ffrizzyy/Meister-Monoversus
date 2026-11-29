@@ -24,11 +24,11 @@ A browser-playable 2D beat-'em-up that mixes Alien Shooter's swarms, loot and up
 1. Stack: Phaser 3 + TypeScript (strict) + Vite, with Vitest and ESLint, on Node 20+ LTS. Game data lives in typed TypeScript modules (no JSON data files, no Tiled maps). Deployment: static build to GitHub Pages via GitHub Actions (an itch.io export is optional later).
 2. Desktop browsers first, keyboard controls; gamepad later. Specials are one-button (no motion inputs), so the input layer is simple but must still support input buffering.
 3. Movement: a flat 2D plane (left/right, jump, crouch) during waves, and a locked duel arena for boss fights. No depth lanes.
-4. Art: retro 16-bit pixel art from mixed free sprite packs; some style differences are accepted (license must allow commercial/redistributable use; track each in `ASSETS.md`). Eight fighters and 4 environments from free packs is the biggest risk; see Risks in `tasks/plan.md`.
+4. Art: original project-generated pixel art; fighter and environment visuals are produced at runtime. Eight fighters and 4 environments use data-driven palettes and generated sprite variants.
 5. Full campaign = **12 stages in 4 environments (3 stages each: city, jungle, alien hive, mothership), each stage ending in a boss. The stage 12 boss is the final boss (4 phases), so there are 12 bosses in total.** More than 12 stages or 4 environments requires approval.
 6. Save data in `localStorage` (including checkpoints and per-fighter upgrades); no backend, accounts or leaderboards in v1.
 7. Fixed 60 Hz logic timestep, independent of render rate.
-8. Internal resolution 384x216, integer-scaled, nearest-neighbor.
+8. Internal resolution 384x216; integer physical-pixel scaling at ≥2×, fractional fit below 2×, nearest-neighbor rendering.
 
 ## Capability Map
 
@@ -82,7 +82,7 @@ src/
   presentation/         → juice: shake, flash, particles (presentation)
   audio/                → sound manager (presentation)
   data/                 → typed TS data: moves/, fighters/, enemies/, bosses/, waves/, stages/, upgrades.ts, bindings.ts
-public/assets/          → sprites, audio, backgrounds (credit in ASSETS.md)
+public/branding/       → bundled logo, masks, favicons, and app icons
 tests/                  → unit tests mirroring src/
 scripts/                → docs:frames, validate
 docs/                   → frame-data.md, balance.md, perf.md, playtest.md
@@ -142,7 +142,7 @@ Conventions: TypeScript strict mode, `camelCase` for values, `PascalCase` for ty
 
 ## Decisions (delegated, approved)
 
-1. **Art feasibility:** the vertical slice ships with 2 fighters. Fighters and stages are data, so the roster grows as sprite packs are found. Mixed packs get a palette-normalization pass (see `SPEC-presentation.md`).
+1. **Art feasibility:** the vertical slice ships with 2 fighters. Fighters and stages remain data-driven and expand through generated sprites and palettes without external packs.
 2. **Delivery milestones (order of delivery, not scope cuts; the target stays 8 fighters and 12 stages):**
    - **M1 Vertical slice:** 2 fighters (brawler, gunner), stage 1 with the rusher boss (the zoner boss is built and playable in a boss test scene), shop, saves.
    - **M2 Half campaign:** the 4 starting fighters, stages 1-6 (city and jungle), 6 bosses in total.

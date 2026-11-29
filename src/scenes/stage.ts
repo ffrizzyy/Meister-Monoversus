@@ -29,8 +29,8 @@ import { completeStage } from "../campaign/progression";
 import { unlockAfterStage } from "../roster/unlock";
 import { Hud } from "../ui/hud";
 import { Juice } from "../presentation/juice";
-import { COLORS } from "../ui/theme";
-import { text } from "../ui/helpers";
+import { COLORS, TYPE } from "../ui/theme";
+import { button, panel, text, type UiText } from "../ui/helpers";
 
 export type GameMode = "campaign" | "training" | "boss-test" | "stress";
 
@@ -55,7 +55,7 @@ interface PickupView {
   x: number;
   life: number;
   view: Phaser.GameObjects.Rectangle;
-  label: Phaser.GameObjects.Text;
+  label: UiText;
 }
 
 interface BeamView {
@@ -116,7 +116,7 @@ export class StageScene extends Phaser.Scene {
   private trainingTimer = 0;
   private deathElapsed = 0;
   private completed = false;
-  private stressLabel: Phaser.GameObjects.Text | null = null;
+  private stressLabel: UiText | null = null;
   private frameTimeMs = 16.67;
 
   constructor(key = "stage") {
@@ -126,17 +126,23 @@ export class StageScene extends Phaser.Scene {
   init(data: StageSceneData = {}): void {
     this.mode = data.mode ?? "campaign";
     this.stageId = data.stageId ?? (this.mode === "boss-test" || this.mode === "stress" ? 12 : 1);
-    this.fighterId = data.fighterId ?? this.session?.store.save.selectedFighter ?? "brawler";
     this.bossId = data.bossId ?? null;
     this.checkpoint = this.mode === "campaign"
       ? data.checkpoint ?? (data.resume && this.session?.store.save.checkpoint?.stageId === (data.stageId ?? 1) ? this.session.store.save.checkpoint : null)
       : null;
+    this.fighterId = this.checkpoint?.fighterId ?? data.fighterId ?? this.session?.store.save.selectedFighter ?? "brawler";
     this.status = "playing";
     this.frame = this.checkpoint?.frame ?? 0;
     this.cashEarned = 0;
     this.kills = 0;
     this.nextSlot = 0;
     this.lastCheckpointWave = this.checkpoint?.waveIndex ?? 0;
+    this.boss = null;
+    this.bossController = null;
+    this.bossDefinition = null;
+    this.bossSprite = null;
+    this.bossShadow = null;
+    this.arena = new BossArena();
     this.bossSpawned = false;
     this.boost = null;
     this.boostFrames = 0;
@@ -251,10 +257,12 @@ export class StageScene extends Phaser.Scene {
     this.input.keyboard?.on("keydown-P", this.onPauseKey, this);
     this.input.keyboard?.on("keydown-R", this.onRetryKey, this);
     this.input.keyboard?.on("keydown-ENTER", this.onRetryKey, this);
-    this.input.keyboard?.on("keydown-H", this.onHealKey, this);
     const keyboard = this.input.keyboard;
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (!event.repeat && event.key.toLowerCase() === "q") this.onQuitKey();
+      if (event.repeat) return;
+      const key = event.key.toLowerCase();
+      if (key === "q") this.onQuitKey();
+      else if (key === "h") this.onHealKey();
     };
     keyboard?.on("keydown", onKeyDown);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -262,7 +270,6 @@ export class StageScene extends Phaser.Scene {
       this.input.keyboard?.off("keydown-P", this.onPauseKey, this);
       this.input.keyboard?.off("keydown-R", this.onRetryKey, this);
       this.input.keyboard?.off("keydown-ENTER", this.onRetryKey, this);
-      this.input.keyboard?.off("keydown-H", this.onHealKey, this);
       keyboard?.off("keydown", onKeyDown);
     });
   }
@@ -276,8 +283,10 @@ export class StageScene extends Phaser.Scene {
     this.status = this.status === "paused" ? "playing" : "paused";
     this.keys.clear();
     if (this.status === "paused") this.showPause();
-    else this.pausePanel?.destroy();
-    this.pausePanel = null;
+    else {
+      this.pausePanel?.destroy();
+      this.pausePanel = null;
+    }
   }
 
   private onRetryKey(): void {
@@ -299,12 +308,18 @@ export class StageScene extends Phaser.Scene {
 
   private showPause(): void {
     this.pausePanel = this.add.container(192, 108).setScrollFactor(0).setDepth(200);
-    this.pausePanel.add(this.add.rectangle(0, 0, 230, 92, COLORS.background, 0.94).setStrokeStyle(1, COLORS.border));
-    const title = text(this, 0, -27, "PAUSED", 16, COLORS.text).setOrigin(0.5);
-    const resume = text(this, 0, -3, "ESC / P  RESUME", 8, COLORS.accent).setOrigin(0.5);
-    const retry = text(this, 0, 14, "R  RESTART CHECKPOINT", 8, COLORS.text).setOrigin(0.5);
-    const quit = text(this, 0, 31, "Q  QUIT", 8, COLORS.muted).setOrigin(0.5);
-    this.pausePanel.add([title, resume, retry, quit]);
+    const pauseBackground = panel(this, 0, 0, 240, 104, COLORS.panelDeep);
+    this.pausePanel.add([pauseBackground.getData("panelShadow") as Phaser.GameObjects.Rectangle, pauseBackground]);
+    this.pausePanel.add(this.add.rectangle(0, -52, 240, 2, COLORS.arc));
+    this.pausePanel.add(text(this, 0, -40, "PAUSED", TYPE.title, COLORS.text).setOrigin(0.5));
+    const resume = button(this, 0, -10, 220, 20, "ESC / P  RESUME", () => this.onPauseKey(), COLORS.arc, true);
+    const retry = button(this, 0, 16, 220, 20, "R  RESTART CHECKPOINT", () => this.retry(), COLORS.alien);
+    const quit = button(this, 0, 40, 220, 20, "Q  QUIT", () => this.quit(), COLORS.muted);
+    this.pausePanel.add([
+      resume.shadow, resume.background, resume.label,
+      retry.shadow, retry.background, retry.label,
+      quit.shadow, quit.background, quit.label,
+    ]);
   }
 
   private quit(): void {
@@ -316,6 +331,7 @@ export class StageScene extends Phaser.Scene {
   private retry(): void {
     if (this.mode === "campaign") {
       const restored = restoreCheckpoint(this.session.store.save);
+      if (restored) this.session.store.persist();
       this.scene.restart({ stageId: this.stageId, fighterId: this.fighterId, mode: this.mode, ...(restored ? { checkpoint: restored } : {}) } satisfies StageSceneData);
     } else {
       this.scene.restart({ stageId: this.stageId, fighterId: this.fighterId, mode: this.mode, ...(this.bossId ? { bossId: this.bossId } : {}) } satisfies StageSceneData);
@@ -487,12 +503,20 @@ export class StageScene extends Phaser.Scene {
     const baseBoost: WeaponBoost = this.boost
       ? { ...this.boost, damageMultiplier: this.boost.damageMultiplier * this.modifiers.weaponDamage }
       : { id: "upgrade", name: "Upgrade", damageMultiplier: this.modifiers.weaponDamage, fireRateMultiplier: 1, expiresFrames: 0 };
+    const pattern = this.weapon.weapon.pattern;
+    if (pattern === "deploy") {
+      if (this.deployables.active >= this.deployables.capacity) return;
+    } else if (pattern !== "beam") {
+      const count = pattern === "spread" || pattern === "burst" ? this.weapon.weapon.pellets ?? (pattern === "spread" ? 4 : 3) : 1;
+      if (this.projectiles.active + count > this.projectiles.capacity) return;
+    }
     const shots = this.weapon.fire(this.player.facing, baseBoost);
     if (!shots) return;
     this.session.audio.playSfx("shoot");
     for (const shot of shots) {
       if (shot.kind === "deploy") {
-        this.deployables.spawn(this.player.x + this.player.facing * 24, 0);
+        const deployable = this.deployables.spawn(this.player.x + this.player.facing * 24, 0);
+        if (deployable) deployable.damage = Math.max(1, Math.round(this.weapon.weapon.damage * baseBoost.damageMultiplier));
       } else if (shot.kind === "beam") {
         this.fireBeam(shot);
       } else {
@@ -535,17 +559,17 @@ export class StageScene extends Phaser.Scene {
       if (projectile.delay <= 0) {
         if (projectile.owner === "player") {
           this.grid.query(projectile.x, 18, (alien) => {
-            if (!projectile.active || alien.dead || !projectile.registerHit(alien.id) || Math.abs(projectile.y - (alien.y - 20)) > 22) return;
+            if (!projectile.active || alien.dead || Math.abs(projectile.y - (alien.y - 20)) > 22 || !projectile.registerHit(alien.id)) return;
             const damage = alien.applyRawDamage(projectile.damage, projectile.x - Math.sign(projectile.vx), projectile.vx >= 0 ? 1 : -1, 2);
             this.juice.hit(alien.x, GROUND_Y + alien.y - 20, projectile.color, false, damage);
             if (!projectile.pierce) this.projectiles.release(projectile);
           });
-          if (projectile.active && this.boss && !this.boss.dead && projectile.registerHit(this.boss.id) && Math.abs(projectile.x - this.boss.x) < 22 && Math.abs(projectile.y + GROUND_Y - (GROUND_Y + this.boss.y - 25)) < 42) {
+          if (projectile.active && this.boss && !this.boss.dead && Math.abs(projectile.x - this.boss.x) < 22 && Math.abs(projectile.y + GROUND_Y - (GROUND_Y + this.boss.y - 25)) < 42 && projectile.registerHit(this.boss.id)) {
             const damage = this.boss.applyRawDamage(projectile.damage, projectile.x - Math.sign(projectile.vx), projectile.vx >= 0 ? 1 : -1, 2);
             this.juice.hit(this.boss.x, GROUND_Y + this.boss.y - 30, projectile.color, true, damage);
             if (!projectile.pierce) this.projectiles.release(projectile);
           }
-        } else if (!this.player.dead && projectile.registerHit(this.player.id) && Math.abs(projectile.x - this.player.x) < 15 && Math.abs(projectile.y - (this.player.y - 24)) < 28) {
+        } else if (!this.player.dead && Math.abs(projectile.x - this.player.x) < 15 && Math.abs(projectile.y - (this.player.y - 24)) < 28 && projectile.registerHit(this.player.id)) {
           const damage = this.player.applyRawDamage(projectile.damage, projectile.x - Math.sign(projectile.vx), projectile.vx >= 0 ? 1 : -1, 3);
           this.onPlayerHit(damage);
           this.projectiles.release(projectile);
@@ -576,7 +600,7 @@ export class StageScene extends Phaser.Scene {
       if (!target || targetDistance > 190) continue;
       const facing = target.x >= deployable.x ? 1 : -1;
       this.projectiles.spawn({
-        kind: "projectile", vx: facing * 5, vy: 0, damage: Math.round(7 * this.modifiers.weaponDamage), speed: 5,
+        kind: "projectile", vx: facing * 5, vy: 0, damage: deployable.damage, speed: 5,
         life: 42, range: 210, delay: 0, pierce: false, gravity: 0, color: COLORS.accent, radius: 2,
       }, deployable.x, -22, "player");
       deployable.cooldown = 18;
@@ -638,7 +662,7 @@ export class StageScene extends Phaser.Scene {
     if (drop.type === "cash") {
       this.cash += drop.amount;
       this.cashEarned += drop.amount;
-      this.session.store.save.cash = this.cash;
+      if (this.mode === "campaign") this.session.store.save.cash = this.cash;
     } else if (drop.type === "health") {
       this.player.heal(drop.amount);
       this.hud.announce(`+${drop.amount} HP`, 45);
@@ -728,6 +752,16 @@ export class StageScene extends Phaser.Scene {
     if (this.completed) return;
     this.completed = true;
     this.status = "complete";
+    if (this.mode !== "campaign") {
+      this.hud.announce("BOSS TEST COMPLETE", 180);
+      this.session.audio.playSfx("confirm");
+      this.time.delayedCall(1700, () => {
+        if (!this.scene.isActive()) return;
+        this.session.flow.transition("title");
+        this.scene.start("title");
+      });
+      return;
+    }
     const bonus = this.stage.bonus;
     const reward = this.bossDefinition?.reward ?? 0;
     const newUnlocks = unlockAfterStage(this.stage.id, {
@@ -760,10 +794,16 @@ export class StageScene extends Phaser.Scene {
 
   private showDeath(): void {
     const container = this.add.container(192, 108).setScrollFactor(0).setDepth(200);
-    container.add(this.add.rectangle(0, 0, 260, 80, COLORS.background, 0.92).setStrokeStyle(1, COLORS.danger));
-    container.add(text(this, 0, -20, "YOU DIED", 16, COLORS.danger).setOrigin(0.5));
-    container.add(text(this, 0, 5, "R / ENTER  RETRY CHECKPOINT", 8, COLORS.text).setOrigin(0.5));
-    container.add(text(this, 0, 23, "ESC  QUIT TO STAGE SELECT", 8, COLORS.muted).setOrigin(0.5));
+    const background = panel(this, 0, 0, 280, 96, COLORS.panelDeep);
+    container.add([background.getData("panelShadow") as Phaser.GameObjects.Rectangle, background]);
+    container.add(this.add.rectangle(0, -48, 280, 2, COLORS.impact));
+    container.add(text(this, 0, -34, "YOU DIED", TYPE.title, COLORS.impact).setOrigin(0.5));
+    const retry = button(this, 0, 4, 252, 20, "R / ENTER  RETRY CHECKPOINT", () => this.retry(), COLORS.alien, true);
+    const quit = button(this, 0, 32, 252, 20, "ESC  QUIT TO STAGE SELECT", () => this.quit(), COLORS.muted);
+    container.add([
+      retry.shadow, retry.background, retry.label,
+      quit.shadow, quit.background, quit.label,
+    ]);
   }
 
   private updateCameraTextures(): void {

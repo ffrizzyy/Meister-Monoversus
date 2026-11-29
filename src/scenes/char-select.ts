@@ -2,18 +2,14 @@ import Phaser from "phaser";
 import { sessionFromRegistry, type GameSession } from "../core/phaser/session";
 import type { SceneId } from "../core/sceneFlow";
 import { FIGHTERS } from "../data/fighters";
-import { stageById } from "../data/stages";
 import { createGameTextures } from "../presentation/sprites";
 import { isFighterUnlocked, unlockedFighters } from "../roster/unlock";
-import { bar, panel as basePanel, setHover, text as baseText } from "../ui/helpers";
-import { COLORS } from "../ui/theme";
+import { header, meter, panel, portrait, setMeter, text, type UiText } from "../ui/helpers";
+import { COLORS, TYPE } from "../ui/theme";
 
 const COLUMNS = 4;
 const CARD_WIDTH = 86;
-const CARD_HEIGHT = 45;
-
-const text = baseText as (scene: Phaser.Scene, x: number, y: number, value: string, size?: number, color?: number) => Phaser.GameObjects.Text;
-const panel = basePanel as (scene: Phaser.Scene, x: number, y: number, width: number, height: number, fill?: number, alpha?: number) => Phaser.GameObjects.Rectangle;
+const CARD_HEIGHT = 40;
 
 export class CharSelectScene extends Phaser.Scene {
   private session!: GameSession;
@@ -21,21 +17,30 @@ export class CharSelectScene extends Phaser.Scene {
   private unlockedCount = 0;
   private cards: Phaser.GameObjects.Rectangle[] = [];
   private portraits: Phaser.GameObjects.Image[] = [];
-  private nameLabels: Phaser.GameObjects.Text[] = [];
-  private lockLabels: Phaser.GameObjects.Text[] = [];
+  private selectionBars: Phaser.GameObjects.Rectangle[] = [];
+  private nameLabels: UiText[] = [];
+  private lockLabels: UiText[] = [];
   private detailPortrait!: Phaser.GameObjects.Image;
-  private detailName!: Phaser.GameObjects.Text;
-  private detailArchetype!: Phaser.GameObjects.Text;
-  private detailWeapon!: Phaser.GameObjects.Text;
-  private detailStatus!: Phaser.GameObjects.Text;
+  private detailName!: UiText;
+  private detailArchetype!: UiText;
+  private detailWeapon!: UiText;
+  private detailStatus!: UiText;
   private hpFill!: Phaser.GameObjects.Rectangle;
   private speedFill!: Phaser.GameObjects.Rectangle;
-  private hpValue!: Phaser.GameObjects.Text;
-  private speedValue!: Phaser.GameObjects.Text;
-  private rosterLabel!: Phaser.GameObjects.Text;
+  private hpValue!: UiText;
+  private speedValue!: UiText;
+  private rosterLabel!: UiText;
 
   constructor() {
     super("char-select");
+  }
+
+  init(): void {
+    this.cards = [];
+    this.portraits = [];
+    this.selectionBars = [];
+    this.nameLabels = [];
+    this.lockLabels = [];
   }
 
   create(): void {
@@ -46,7 +51,7 @@ export class CharSelectScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(COLORS.background);
     this.add.image(0, 0, "city-far").setOrigin(0);
     this.add.image(0, 0, "city-mid").setOrigin(0);
-    panel(this, 192, 108, 380, 202, COLORS.background, 0.78);
+    panel(this, 192, 108, 384, 216, COLORS.background, 0.78);
 
     const saved = FIGHTERS.findIndex((fighter) => fighter.id === this.session.store.save.selectedFighter);
     const available = unlockedFighters(this.session.store.save);
@@ -55,8 +60,8 @@ export class CharSelectScene extends Phaser.Scene {
       ? saved
       : Math.max(0, FIGHTERS.findIndex((fighter) => isFighterUnlocked(fighter, this.session.store.save)));
 
-    text(this, 12, 8, "SELECT FIGHTER", 12, COLORS.cash);
-    this.rosterLabel = text(this, 372, 12, `${this.unlockedCount} / ${FIGHTERS.length} UNLOCKED`, 6, COLORS.muted).setOrigin(1, 0);
+    header(this, "SELECT FIGHTER");
+    this.rosterLabel = text(this, 372, 13, `${this.unlockedCount} / ${FIGHTERS.length} UNLOCKED`, TYPE.tiny, COLORS.muted).setOrigin(1, 0);
     this.createGrid();
     this.createDetails();
     this.bindKeyboard();
@@ -67,42 +72,45 @@ export class CharSelectScene extends Phaser.Scene {
     FIGHTERS.forEach((fighter, index) => {
       const column = index % COLUMNS;
       const row = Math.floor(index / COLUMNS);
-      const x = 12 + column * 94 + CARD_WIDTH / 2;
-      const y = 34 + row * 50 + CARD_HEIGHT / 2;
+      const x = 55 + column * 94;
+      const y = 54 + row * 50;
       const unlocked = isFighterUnlocked(fighter, this.session.store.save);
-      const card = panel(this, x, y, CARD_WIDTH, CARD_HEIGHT, COLORS.panel, 0.96);
+      const card = panel(this, x, y, CARD_WIDTH, CARD_HEIGHT, COLORS.panel);
       card.setInteractive({ useHandCursor: true });
       card.on("pointerover", () => this.select(index));
       card.on("pointerdown", () => this.choose(index));
-      const portrait = this.add.image(x - 27, y - 1, `${fighter.id}-idle`).setScale(0.78);
-      if (!unlocked) portrait.setTint(COLORS.locked).setAlpha(0.45);
-      const name = text(this, x - 8, y - 17, fighter.name.toUpperCase(), 6, unlocked ? COLORS.text : COLORS.locked);
-      const archetype = text(this, x - 8, y - 6, fighter.archetype.toUpperCase(), 6, COLORS.muted);
-      const lock = text(this, x - 8, y + 7, unlocked ? "READY" : `CLEAR STAGE ${fighter.unlock === "start" ? 1 : fighter.unlock.stage}`, 6, unlocked ? COLORS.health : COLORS.danger);
+      const portraitImage = portrait(this, x - 27, y, `${fighter.id}-idle`);
+      if (!unlocked) portraitImage.setTint(COLORS.locked).setAlpha(0.4);
+      const cardName = fighter.name.includes(" ") ? fighter.name.split(" ")[0]! : fighter.name;
+      const name = text(this, x - 10, y - 15, cardName.toUpperCase(), TYPE.tiny, unlocked ? COLORS.text : COLORS.locked);
+      const archetype = text(this, x - 10, y - 4, fighter.archetype.toUpperCase(), TYPE.tiny, COLORS.muted);
+      const lockStage = fighter.unlock === "start" ? 1 : fighter.unlock.stage;
+      const lock = text(this, x - 10, y + 8, unlocked ? "READY" : `LOCK S${lockStage}`, TYPE.tiny, unlocked ? COLORS.health : COLORS.danger);
+      const selectionBar = this.add.rectangle(x, y - 19, 46, 2, COLORS.cash).setVisible(false);
       this.cards.push(card);
-      this.portraits.push(portrait);
+      this.portraits.push(portraitImage);
+      this.selectionBars.push(selectionBar);
       this.nameLabels.push(name, archetype, lock);
     });
   }
 
   private createDetails(): void {
-    panel(this, 192, 163, 368, 58, COLORS.panel, 0.98);
-    this.detailPortrait = this.add.image(29, 159, `${FIGHTERS[this.selected]!.id}-idle`).setScale(1.15);
-    this.detailName = text(this, 58, 140, "", 9);
-    this.detailArchetype = text(this, 58, 153, "", 6, COLORS.accent);
-    this.detailWeapon = text(this, 58, 165, "", 6, COLORS.muted);
-    this.detailStatus = text(this, 58, 178, "", 6, COLORS.health);
+    panel(this, 192, 164, 368, 60, COLORS.panelDeep);
+    this.add.rectangle(192, 134, 368, 2, COLORS.accent);
+    this.detailPortrait = portrait(this, 28, 164, `${FIGHTERS[this.selected]!.id}-idle`);
+    this.detailName = text(this, 52, 141, "", TYPE.heading);
+    this.detailArchetype = text(this, 52, 158, "", TYPE.tiny, COLORS.accent);
+    this.detailWeapon = text(this, 52, 169, "", TYPE.tiny, COLORS.muted);
+    this.detailStatus = text(this, 52, 182, "", TYPE.tiny, COLORS.health);
 
-    text(this, 203, 140, "HP", 6, COLORS.muted);
-    bar(this, 222, 145, 68, 6, COLORS.healthBack);
-    this.hpFill = bar(this, 222, 145, 68, 6, COLORS.health);
-    this.hpValue = text(this, 295, 140, "", 6);
-    text(this, 203, 160, "SPEED", 6, COLORS.muted);
-    bar(this, 240, 165, 50, 6, COLORS.healthBack);
-    this.speedFill = bar(this, 240, 165, 50, 6, COLORS.meter);
-    this.speedValue = text(this, 295, 160, "", 6);
-    text(this, 203, 178, "ENTER SELECT   ESC TITLE", 6, COLORS.text);
-    text(this, 12, 199, "ARROWS MOVE   ENTER CONFIRM   ESC BACK", 6, COLORS.text);
+    text(this, 206, 141, "HP", TYPE.tiny, COLORS.muted);
+    this.hpFill = meter(this, 228, 151, 68, 10, COLORS.health);
+    this.hpValue = text(this, 296, 141, "", TYPE.tiny);
+    text(this, 206, 161, "SPEED", TYPE.tiny, COLORS.muted);
+    this.speedFill = meter(this, 228, 171, 50, 10, COLORS.arc);
+    this.speedValue = text(this, 296, 161, "", TYPE.tiny);
+    text(this, 206, 183, "ENTER SELECT   ESC TITLE", TYPE.tiny, COLORS.text);
+    text(this, 12, 202, "ARROWS MOVE   ENTER CONFIRM   ESC BACK", TYPE.tiny, COLORS.text);
   }
 
   private bindKeyboard(): void {
@@ -157,7 +165,8 @@ export class CharSelectScene extends Phaser.Scene {
     this.renderSelection();
     const fighter = FIGHTERS[index]!;
     if (!isFighterUnlocked(fighter, this.session.store.save)) {
-      this.detailStatus.setText(`LOCKED: CLEAR STAGE ${fighter.unlock === "start" ? 1 : fighter.unlock.stage}`).setColor("#ff5d73");
+      const stage = fighter.unlock === "start" ? 1 : fighter.unlock.stage;
+      this.detailStatus.setText(`LOCKED: CLEAR STAGE ${stage}`).setColor(COLORS.danger);
       this.session.audio.playSfx("hurt");
       return;
     }
@@ -172,25 +181,30 @@ export class CharSelectScene extends Phaser.Scene {
     const unlocked = isFighterUnlocked(fighter, this.session.store.save);
     this.cards.forEach((card, index) => {
       const selected = index === this.selected;
-      card.setFillStyle(selected ? COLORS.panelLight : COLORS.panel, 0.98)
-        .setStrokeStyle(1, selected ? COLORS.cash : COLORS.border, selected ? 1 : 0.65);
-      setHover(this.nameLabels[index * 3]!, selected && unlocked);
-      this.portraits[index]!.setScale(selected ? 0.9 : 0.78);
+      const available = isFighterUnlocked(FIGHTERS[index]!, this.session.store.save);
+      const highlight = selected ? (available ? COLORS.alien : COLORS.impact) : COLORS.border;
+      card.setFillStyle(selected ? highlight : COLORS.panel, 1).setStrokeStyle(2, selected ? COLORS.void : COLORS.border, 1);
+      this.nameLabels[index * 3]!.setColor(selected ? COLORS.void : available ? COLORS.text : COLORS.locked);
+      this.nameLabels[index * 3 + 1]!.setColor(selected ? COLORS.void : COLORS.muted);
+      this.nameLabels[index * 3 + 2]!.setColor(selected ? COLORS.void : available ? COLORS.alien : COLORS.impact);
+      const baseY = 54 + Math.floor(index / COLUMNS) * 50;
+      this.portraits[index]!.setPosition(this.portraits[index]!.x, baseY - (selected ? 2 : 0));
+      this.selectionBars[index]!.setVisible(selected).setFillStyle(highlight, 1);
     });
-    this.detailPortrait.setTexture(`${fighter.id}-idle`).setScale(1.15).clearTint().setAlpha(unlocked ? 1 : 0.45);
-    this.detailName.setText(fighter.name.toUpperCase()).setColor(unlocked ? "#f4f1de" : "#596174");
+    this.detailPortrait.setTexture(`${fighter.id}-idle`).clearTint().setAlpha(unlocked ? 1 : 0.4);
+    this.detailName.setText(fighter.name.toUpperCase()).setColor(unlocked ? COLORS.text : COLORS.locked);
     this.detailArchetype.setText(fighter.archetype.toUpperCase());
     this.detailWeapon.setText(`WEAPON: ${fighter.weapon.name.toUpperCase()}`);
     if (unlocked) {
-      this.detailStatus.setText("READY FOR CAMPAIGN").setColor("#63e6be");
+      this.detailStatus.setText("READY FOR CAMPAIGN").setColor(COLORS.health);
     } else {
       const stage = fighter.unlock === "start" ? 1 : fighter.unlock.stage;
-      this.detailStatus.setText(`LOCKED: CLEAR STAGE ${stage} - ${stageById(stage).name.toUpperCase()}`).setColor("#ff5d73");
+      this.detailStatus.setText(`LOCKED: CLEAR STAGE ${stage}`).setColor(COLORS.danger);
     }
     const maxHp = Math.max(...FIGHTERS.map((candidate) => candidate.stats.hp));
     const maxSpeed = Math.max(...FIGHTERS.map((candidate) => candidate.stats.walkSpeed));
-    this.hpFill.setSize(68 * (fighter.stats.hp / maxHp), 6);
-    this.speedFill.setSize(50 * (fighter.stats.walkSpeed / maxSpeed), 6);
+    setMeter(this.hpFill, fighter.stats.hp / maxHp);
+    setMeter(this.speedFill, fighter.stats.walkSpeed / maxSpeed);
     this.hpValue.setText(String(fighter.stats.hp));
     this.speedValue.setText(fighter.stats.walkSpeed.toFixed(2));
     this.rosterLabel.setText(`${this.unlockedCount} / ${FIGHTERS.length} UNLOCKED`);

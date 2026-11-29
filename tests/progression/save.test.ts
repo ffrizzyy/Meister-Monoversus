@@ -48,6 +48,25 @@ describe("save/load", () => {
     expect(migrated.upgrades.brawler!.meleeDamage).toBe(5);
   });
 
+  it("normalizes malformed checkpoint values", () => {
+    const migrated = migrateSave({
+      version: 1,
+      checkpoint: { stageId: 12, waveIndex: 999, fighterId: "brawler", hp: 0, meter: 140, ammo: -5, cash: -1, x: -20, frame: -10 },
+    });
+    expect(migrated.checkpoint).toEqual({ stageId: 12, waveIndex: 2, fighterId: "brawler", hp: 1, meter: 100, ammo: 0, cash: 0, x: 0, frame: 0 });
+    expect(migrateSave({ version: 1, checkpoint: { stageId: 1, fighterId: "unknown" } }).checkpoint).toBeNull();
+  });
+
+  it("rejects locked fighters in selections and checkpoints", () => {
+    const migrated = migrateSave({
+      version: 1,
+      selectedFighter: "martial",
+      checkpoint: { stageId: 1, waveIndex: 0, fighterId: "martial", hp: 100, meter: 0, ammo: 0, cash: 0, x: 64, frame: 0 },
+    });
+    expect(migrated.selectedFighter).toBe("brawler");
+    expect(migrated.checkpoint).toBeNull();
+  });
+
   it("uses an in-memory save when storage is unavailable", () => {
     const storage = new MemoryStorage();
     storage.setItem = () => { throw new Error("blocked"); };

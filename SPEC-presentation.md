@@ -10,7 +10,7 @@ Make it feel good: HUD, menus, audio, juice and the pixel-art pipeline.
 2. **Menus:** title, character select, stage select, shop, pause, settings (master/music/sfx volume, screen shake on/off, key bindings shown), retry overlay (shown on death), results, ending.
 3. **Audio:** manager with SFX pooling and music tracks; resume on first user input (browser autoplay policy); volume stored in the save.
 4. **Juice:** hit-stop (from `combat`), screen shake (scaled by setting), hit flash, pooled particles, short slow-mo on boss kills. Damage numbers optional and toggleable.
-5. **Pixel pipeline:** 384x216 base, integer scaling, nearest-neighbor, `roundPixels`. Sprite atlases with consistent anchor points; palette normalization pass when mixing packs (see `ASSETS.md`).
+5. **Pixel pipeline:** 384x216 base; hybrid integer/fractional CSS scaling with nearest-neighbor rendering and `roundPixels`; runtime-generated pixel textures with consistent anchor points.
 6. **Performance budget:** draw calls and particle count capped; effects pool size from `enemies` spec.
 7. **Accessibility basics:** reduced-shake option, readable font size, colorblind-safe HUD colors for health/meter.
 8. **Assets log:** every sprite/audio file recorded with source and license in `ASSETS.md`.

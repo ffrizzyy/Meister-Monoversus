@@ -19,7 +19,7 @@ Build vertical slices, not layers. Each milestone ends with something playable i
 ## Risks and mitigations
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Free sprite packs do not cover 8 fighters in a consistent style | High | Data-driven roster; slice with 2; palette normalization; placeholders allowed |
+| Procedural sprite consistency across 8 fighters | Medium | Data-driven palettes and generated sprite variants |
 | Swarm performance in browser | High | Pools, bucket grid, stress scene from the start (T-enemies-1) |
 | Combat feel needs tuning | Medium | Frame data in data files; training dummy scene; playtest checklist each milestone |
 | Scope (12 stages, 8 fighters) | High | Milestone cut lines; content is data, so more content does not mean more code |
