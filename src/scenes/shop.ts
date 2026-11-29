@@ -79,7 +79,7 @@ export class ShopScene extends Phaser.Scene {
   }
 
   private createFighterPanel(): void {
-    panel(this, 76, 111, 128, 146, COLORS.panelDeep);
+    panel(this, 76, 112, 128, 152, COLORS.panelDeep);
     this.add.rectangle(76, 38, 128, 2, COLORS.accent);
     this.leftArrow = text(this, 22, 47, "<", TYPE.heading, COLORS.accent).setOrigin(0.5, 0);
     this.rightArrow = text(this, 130, 47, ">", TYPE.heading, COLORS.accent).setOrigin(0.5, 0);
@@ -87,15 +87,15 @@ export class ShopScene extends Phaser.Scene {
     this.rightArrow.setInteractive({ useHandCursor: true });
     this.leftArrow.on("pointerdown", () => this.switchFighter(-1));
     this.rightArrow.on("pointerdown", () => this.switchFighter(1));
-    this.portrait = portrait(this, 76, 80, `${this.fighter.id}-idle`, 2);
-    this.fighterName = text(this, 76, 118, "", TYPE.heading, COLORS.text).setOrigin(0.5, 0);
-    this.fighterArchetype = text(this, 76, 134, "", TYPE.tiny, COLORS.muted).setOrigin(0.5, 0);
-    this.description = text(this, 76, 145, "", TYPE.tiny, COLORS.accent).setOrigin(0.5, 0).setWordWrapWidth(120);
-    const healing = panel(this, 76, 173, 116, 20, COLORS.panelLight);
+    this.portrait = portrait(this, 76, 72, `${this.fighter.id}-idle`, 2);
+    this.fighterName = text(this, 76, 108, "", TYPE.heading, COLORS.text).setOrigin(0.5, 0);
+    this.fighterArchetype = text(this, 76, 128, "", TYPE.tiny, COLORS.muted).setOrigin(0.5, 0);
+    this.description = text(this, 76, 140, "", TYPE.tiny, COLORS.accent).setOrigin(0.5, 0).setWordWrapWidth(120);
+    const healing = panel(this, 76, 176, 116, 24, COLORS.panelLight);
     healing.setInteractive({ useHandCursor: true });
     healing.on("pointerdown", () => this.buyHealing());
-    this.healingLabel = text(this, 76, 165, "", TYPE.tiny, COLORS.health).setOrigin(0.5, 0);
-    text(this, 76, 175, `H: HEAL  $${HEALING_COST}`, TYPE.tiny, COLORS.text).setOrigin(0.5, 0);
+    this.healingLabel = text(this, 76, 164, "", TYPE.tiny, COLORS.health).setOrigin(0.5, 0);
+    text(this, 76, 176, `H: HEAL  $${HEALING_COST}`, TYPE.tiny, COLORS.text).setOrigin(0.5, 0);
   }
 
   private createUpgradeList(): void {

@@ -10,7 +10,7 @@
 - [x] `npm run typecheck`
 - [x] `npm run lint`
 - [x] `npm run validate`
-- [x] `npm test` — 20 files, 55 tests
+- [x] `npm test` — 21 files, 58 tests
 - [x] `npm run build`
 - [x] `npm run docs:frames`
 
@@ -25,7 +25,7 @@
 - [x] Reloading restores save data and settings.
 - [x] Settings adjust and persist master volume, including pointer clicks from 0%.
 - [x] Pointer targets and coordinate mapping verified at fractional and integer scales; keyboard navigation remains fully supported.
-- [x] Full text audit passed: 605 alphabet renders across 11 sizes and 157 dynamic UI states, including locked/unlocked fighters and stages, settings, HUD extremes, pause/death, results, shop, and ending. Every rendered texture matches the canonical renderer pixel-for-pixel, with no clipping or missing glyphs.
+- [x] Full text audit passed: 605 alphabet renders across 11 sizes, 10 static scenes, and 442 dynamic UI states, including locked/unlocked fighters and stages, settings, every shop fighter/tier/upgrade combination, HUD extremes, all 12 bosses and 37 boss-phase states, pause/death, results, and ending. Every rendered texture matches the canonical renderer pixel-for-pixel, with no clipping, missing glyphs, off-grid coordinates, or unsupported origins.
 
 ## Combat and stage flow
 
@@ -66,7 +66,7 @@
 - Stress-mode alien shadows caused a render bottleneck; suppressing them restored approximately 60 FPS.
 - Pause quit labeling was incorrect; Q now returns to the appropriate menu.
 - HUD controls listed shoot and super on the wrong keys.
-- UI text was resampled and mixed font families, causing blur and inconsistent lettering; text now uses one regular pixel font and a single 32 px master rasterized at 8× resolution. Every size is produced by deterministic area sampling and alpha thresholding (96/255 generally, 32/255 for small punctuation), so repeated letters keep identical masks without independent font hinting. Per-character caching, integer placement, integer physical-pixel scaling at ≥2×, and fractional fit below 2× keep the result crisp.
+- UI text was resampled and mixed font families, causing blur and inconsistent lettering; text now uses one regular pixel font and a single 32 px master rasterized at 8× resolution. Every size is produced by deterministic area sampling and alpha thresholding (96/255 generally, 32/255 for small punctuation), so repeated letters keep identical masks without independent font hinting. Per-character caching, a two-game-pixel layout grid, integer physical-pixel scaling at ≥2×, half-step scaling below 2×, and DPR-change observation keep the result crisp and phase-consistent.
 - Missing favicon produced a console 404; the bundled `branding/favicon.ico` now removes it.
 - Stage 10 boss HP and reward dipped below stage 9; Void Warden now follows the monotonic curve.
 - Manual canvas resizing left Phaser's cached pointer bounds stale; scale changes now refresh the input transform.
@@ -83,4 +83,4 @@
 - [ ] Play a full run through results, shop, and ending.
 - [ ] Test corrupted and unavailable `localStorage` fallbacks in-browser.
 - [ ] Repeat stress and scene restarts while watching memory and console output.
-- [x] Validate hybrid integer/fractional scaling and pixelated rendering at small, standard, and large viewport sizes.
+- [x] Validate snapped integer/half-step physical scaling and pixelated rendering at small, standard, large, fractional-DPR, and DPR-change viewport sizes.

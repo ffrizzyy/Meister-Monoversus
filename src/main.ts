@@ -8,7 +8,7 @@ import { StageScene, TrainingScene, BossTestScene, StressScene } from "./scenes/
 import { ResultsScene } from "./scenes/results";
 import { ShopScene } from "./scenes/shop";
 import { EndingScene } from "./scenes/ending";
-import { GAME_HEIGHT, GAME_WIDTH } from "./core/constants";
+import { GAME_HEIGHT, GAME_WIDTH, snapDisplayScale } from "./core/constants";
 
 await document.fonts.load('400 16px "Pixelify Sans"');
 
@@ -29,14 +29,15 @@ const game = new Phaser.Game({
 });
 
 let observedCanvas: HTMLCanvasElement | null = null;
+let pixelRatioQuery: MediaQueryList | null = null;
 
 function fitCanvasScale(): void {
   if (!game.canvas) return;
   const deviceScale = window.devicePixelRatio || 1;
   const fitScale = Math.min(window.innerWidth / GAME_WIDTH, window.innerHeight / GAME_HEIGHT);
   const idealPixelScale = fitScale * deviceScale;
-  // Below 2x, integer-only scaling makes the 8px UI labels unreadable.
-  const pixelScale = idealPixelScale >= 2 ? Math.floor(idealPixelScale) : idealPixelScale;
+  // Half-pixel steps below 2x keep every glyph on the same physical-pixel phase.
+  const pixelScale = snapDisplayScale(idealPixelScale);
   const scale = pixelScale / deviceScale;
   const width = `${GAME_WIDTH * scale}px`;
   const height = `${GAME_HEIGHT * scale}px`;
@@ -49,6 +50,14 @@ function fitCanvasScale(): void {
 
 function observeCanvas(): void {
   fitCanvasScale();
+  requestAnimationFrame(fitCanvasScale);
+  const ratio = window.devicePixelRatio || 1;
+  const media = `(resolution: ${ratio}dppx)`;
+  if (pixelRatioQuery?.media !== media) {
+    pixelRatioQuery?.removeEventListener("change", observeCanvas);
+    pixelRatioQuery = window.matchMedia(media);
+    pixelRatioQuery.addEventListener("change", observeCanvas);
+  }
   if (game.canvas && observedCanvas !== game.canvas) {
     observedCanvas = game.canvas;
     new ResizeObserver(fitCanvasScale).observe(game.canvas);

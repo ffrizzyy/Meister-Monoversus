@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { TEXT_PIXEL_GRID, snapTextCoordinate } from "../core/constants";
 
 const BODY_FONT = '"Pixelify Sans"';
 const MASTER_SIZE = 32;
@@ -39,7 +40,7 @@ function normalize(value: string): string {
 }
 
 function lineHeight(size: number): number {
-  return Math.ceil(size * 1.2);
+  return Math.ceil(size * 1.2 / TEXT_PIXEL_GRID) * TEXT_PIXEL_GRID;
 }
 
 function getMasterContext(): CanvasRenderingContext2D {
@@ -109,7 +110,7 @@ function averageAlpha(
 function createGlyph(size: number, character: string): Glyph {
   const master = masterGlyph(character);
   const scale = size / MASTER_SIZE;
-  const advance = Math.max(1, Math.ceil(master.advance * scale));
+  const advance = Math.max(TEXT_PIXEL_GRID, Math.ceil(master.advance * scale / TEXT_PIXEL_GRID) * TEXT_PIXEL_GRID);
   const source = master.pixels;
   if (!source) return { advance, offsetX: 0, canvas: null };
 
@@ -223,7 +224,8 @@ function createTexture(scene: Phaser.Scene, value: string, size: number, maxWidt
   const fontSize = Math.max(6, Math.round(size));
   const glyphSet = getGlyphSet(fontSize);
   const lines = wrap(value, maxWidth, glyphSet);
-  const width = Math.max(1, ...lines.map((line) => measureLine(line, glyphSet)));
+  const contentWidth = Math.max(1, ...lines.map((line) => measureLine(line, glyphSet)));
+  const width = Math.ceil(contentWidth / TEXT_PIXEL_GRID) * TEXT_PIXEL_GRID;
   const height = Math.max(1, lines.length * lineHeight(fontSize));
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -253,7 +255,7 @@ export class PixelText extends Phaser.GameObjects.Image {
   constructor(scene: Phaser.Scene, x: number, y: number, value: string, size = 10, color: number | string = 0xffffff) {
     const fontSize = Math.max(6, Math.round(size));
     const texture = createTexture(scene, value, fontSize, Number.POSITIVE_INFINITY);
-    super(scene, Math.round(x), Math.round(y), texture.key);
+    super(scene, snapTextCoordinate(x), snapTextCoordinate(y), texture.key);
     this.currentText = value;
     this.fontSize = fontSize;
     this.wrapWidth = Number.POSITIVE_INFINITY;

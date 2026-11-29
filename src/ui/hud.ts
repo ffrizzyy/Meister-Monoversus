@@ -36,24 +36,24 @@ export class Hud {
     const playerPanel = panel(scene, 86, 30, 164, 56, COLORS.panel).setScrollFactor(0).setDepth(100);
     (playerPanel.getData("panelShadow") as Phaser.GameObjects.Rectangle).setScrollFactor(0).setDepth(99);
     portrait(scene, 22, 30, `${fighter.id}-idle`).setScrollFactor(0).setDepth(101);
-    text(scene, 42, 3, fighter.name.toUpperCase(), TYPE.label, COLORS.text).setScrollFactor(0).setDepth(101);
-    text(scene, 42, 18, "HP", TYPE.tiny, COLORS.muted).setScrollFactor(0).setDepth(101);
-    this.healthLabel = text(scene, 160, 18, "", TYPE.tiny, COLORS.text).setOrigin(1, 0).setScrollFactor(0).setDepth(101);
+    text(scene, 42, 2, fighter.name.toUpperCase(), TYPE.label, COLORS.text).setScrollFactor(0).setDepth(101);
+    text(scene, 42, 20, "HP", TYPE.tiny, COLORS.muted).setScrollFactor(0).setDepth(101);
+    this.healthLabel = text(scene, 160, 20, "", TYPE.tiny, COLORS.text).setOrigin(1, 0).setScrollFactor(0).setDepth(101);
     this.health = meter(scene, 42, 37, 118, 16, COLORS.alien).setScrollFactor(0).setDepth(102);
     this.health.getData("meterFrame").setScrollFactor(0).setDepth(101);
-    text(scene, 42, 45, "SP", TYPE.tiny, COLORS.muted).setScrollFactor(0).setDepth(101);
-    this.meterLabel = text(scene, 70, 45, "", TYPE.tiny, COLORS.arc).setOrigin(1, 0).setScrollFactor(0).setDepth(101);
+    text(scene, 42, 46, "SP", TYPE.tiny, COLORS.muted).setScrollFactor(0).setDepth(101);
+    this.meterLabel = text(scene, 74, 46, "", TYPE.tiny, COLORS.arc).setOrigin(1, 0).setScrollFactor(0).setDepth(101);
     this.meterBar = meter(scene, 74, 54, 86, 8, COLORS.arc).setScrollFactor(0).setDepth(102);
     this.meterBar.getData("meterFrame").setScrollFactor(0).setDepth(101);
 
     const economyPanel = panel(scene, 202, 30, 64, 56, COLORS.panel).setScrollFactor(0).setDepth(100);
     (economyPanel.getData("panelShadow") as Phaser.GameObjects.Rectangle).setScrollFactor(0).setDepth(99);
-    text(scene, 176, 5, "AMMO", TYPE.tiny, COLORS.gold).setScrollFactor(0).setDepth(101);
-    this.ammoText = text(scene, 228, 5, "", TYPE.tiny, COLORS.gold).setOrigin(1, 0).setScrollFactor(0).setDepth(101);
-    this.ammo = meter(scene, 176, 26, 52, 10, COLORS.gold).setScrollFactor(0).setDepth(102);
+    text(scene, 176, 2, "AMMO", TYPE.tiny, COLORS.gold).setScrollFactor(0).setDepth(101);
+    this.ammoText = text(scene, 228, 14, "", TYPE.tiny, COLORS.gold).setOrigin(1, 0).setScrollFactor(0).setDepth(101);
+    this.ammo = meter(scene, 176, 26, 52, 8, COLORS.gold).setScrollFactor(0).setDepth(102);
     this.ammo.getData("meterFrame").setScrollFactor(0).setDepth(101);
     this.cashText = text(scene, 176, 34, "$0", TYPE.body, COLORS.gold).setScrollFactor(0).setDepth(101);
-    this.waveText = text(scene, 176, 47, "WAVE 1/3", TYPE.tiny, COLORS.muted).setScrollFactor(0).setDepth(101);
+    this.waveText = text(scene, 176, 46, "WAVE 1/3", TYPE.tiny, COLORS.muted).setScrollFactor(0).setDepth(101);
 
     const stagePanel = panel(scene, 310, 30, 144, 56, COLORS.panel).setScrollFactor(0).setDepth(100);
     (stagePanel.getData("panelShadow") as Phaser.GameObjects.Rectangle).setScrollFactor(0).setDepth(99);
@@ -96,10 +96,10 @@ export class Hud {
       .setDepth(120)
       .setVisible(false);
 
-    text(scene, 8, 194, "A/D MOVE   SPACE JUMP   SHIFT CROUCH   J/K ATTACK", TYPE.tiny, COLORS.muted)
+    text(scene, 8, 192, "A/D MOVE   SPACE JUMP   SHIFT CROUCH   J/K ATTACK", TYPE.tiny, COLORS.muted)
       .setScrollFactor(0)
       .setDepth(105);
-    text(scene, 8, 205, "L SPECIAL   U SHOOT   I SUPER   ESC PAUSE", TYPE.tiny, COLORS.muted)
+    text(scene, 8, 204, "L SPECIAL   U SHOOT   I SUPER   ESC PAUSE", TYPE.tiny, COLORS.muted)
       .setScrollFactor(0)
       .setDepth(105);
   }

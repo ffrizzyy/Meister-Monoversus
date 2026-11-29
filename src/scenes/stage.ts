@@ -3,7 +3,7 @@ import { FixedStepClock } from "../core/loop";
 import { mulberry32, type Rng } from "../core/rng";
 import { KeyboardController } from "../core/phaser/keyboard";
 import { sessionFromRegistry, type GameSession } from "../core/phaser/session";
-import { GROUND_Y, STEP_MS } from "../core/constants";
+import { GROUND_Y, STEP_MS, snapTextCoordinate } from "../core/constants";
 import { Combatant } from "../combat/combatant";
 import type { LiteCombatant } from "../combat/lite";
 import { isActive } from "../combat/moves";
@@ -209,7 +209,7 @@ export class StageScene extends Phaser.Scene {
       this.hud.announce("STRESS TEST — 350 ALIENS", 150);
     }
     if (this.mode === "stress") {
-      this.stressLabel = text(this, 12, 51, "ALIENS 350 / 400\n0.0 MS", 7, COLORS.accent).setScrollFactor(0).setDepth(110);
+      this.stressLabel = text(this, 12, 74, "ALIENS 350 / 400\n0.0 MS", 7, COLORS.accent).setScrollFactor(0).setDepth(110);
     }
     this.syncViews();
   }
@@ -643,7 +643,7 @@ export class StageScene extends Phaser.Scene {
       const pickup = this.pickups[index]!;
       pickup.life -= 1;
       pickup.view.y = GROUND_Y - 8 + Math.sin(this.frame * 0.08 + index) * 2;
-      pickup.label.y = pickup.view.y - 9;
+      pickup.label.y = snapTextCoordinate(pickup.view.y - 9);
       if (Math.abs(pickup.x - this.player.x) < 16 && Math.abs(this.player.y) < 30) {
         this.collect(pickup.drop);
         pickup.view.destroy();

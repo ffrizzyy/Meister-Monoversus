@@ -98,7 +98,7 @@ export class CharSelectScene extends Phaser.Scene {
     panel(this, 192, 164, 368, 60, COLORS.panelDeep);
     this.add.rectangle(192, 134, 368, 2, COLORS.accent);
     this.detailPortrait = portrait(this, 28, 164, `${FIGHTERS[this.selected]!.id}-idle`);
-    this.detailName = text(this, 52, 141, "", TYPE.heading);
+    this.detailName = text(this, 52, 138, "", TYPE.heading);
     this.detailArchetype = text(this, 52, 158, "", TYPE.tiny, COLORS.accent);
     this.detailWeapon = text(this, 52, 169, "", TYPE.tiny, COLORS.muted);
     this.detailStatus = text(this, 52, 182, "", TYPE.tiny, COLORS.health);

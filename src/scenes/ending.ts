@@ -55,7 +55,7 @@ export class EndingScene extends Phaser.Scene {
     panel(this, 104, 126, 176, 112, COLORS.panelDeep);
     this.add.rectangle(104, 70, 176, 2, COLORS.cash);
     portrait(this, 104, 102, `${fighter.id}-idle`, 2).setCrop(8, 8, 24, 24);
-    text(this, 104, 128, fighter.name.toUpperCase(), TYPE.heading, COLORS.text).setOrigin(0.5, 0);
+    text(this, 104, 122, fighter.name.toUpperCase(), TYPE.heading, COLORS.text).setOrigin(0.5, 0);
     text(this, 104, 142, `${fighter.archetype.toUpperCase()} CHAMPION`, TYPE.tiny, COLORS.accent).setOrigin(0.5, 0);
     text(this, 104, 152, `FINAL: ${result?.stageName.toUpperCase() ?? STAGES[11]!.name.toUpperCase()}`, TYPE.tiny, COLORS.muted).setOrigin(0.5, 0);
     text(this, 104, 162, `KILLS ${result?.kills ?? 0}  TIME ${formatTime(result?.timeFrames ?? 0)}`, TYPE.tiny, COLORS.text).setOrigin(0.5, 0);
