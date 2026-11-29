@@ -27,7 +27,7 @@ Audio starts only after a browser gesture. Volume, mute, and audio preferences a
 
 ## Fonts and runtime
 
-- All UI labels use bundled Pixelify Sans 400 through `src/ui/pixelText.ts`; Press Start 2P is removed. Text is rendered at 4× and alpha-thresholded to game pixels.
+- All UI labels use bundled Pixelify Sans 400 through `src/ui/pixelText.ts`; Press Start 2P is removed. Each glyph is rendered at 4×, alpha-thresholded, cached, and placed on the game-pixel grid so repeated letters keep identical shapes.
 - Phaser is consumed as an npm dependency and is not copied into this asset inventory.
 
 ## Regeneration

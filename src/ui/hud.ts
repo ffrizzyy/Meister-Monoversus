@@ -57,8 +57,8 @@ export class Hud {
 
     const stagePanel = panel(scene, 310, 30, 144, 56, COLORS.panel).setScrollFactor(0).setDepth(100);
     (stagePanel.getData("panelShadow") as Phaser.GameObjects.Rectangle).setScrollFactor(0).setDepth(99);
-    const stageName = stage.name.length > 18 ? stage.name.split(" ")[0]! : stage.name;
-    this.stageText = text(scene, 244, 4, `${stage.id}. ${stageName.toUpperCase()}`, TYPE.label, COLORS.text).setScrollFactor(0).setDepth(101);
+    this.stageText = text(scene, 244, 4, `${stage.id}. ${stage.name}`, TYPE.label, COLORS.text).setScrollFactor(0).setDepth(101);
+    if (this.stageText.width > 132) this.stageText.setText(`${stage.id}. ${stage.name.split(" ")[0]}`);
     text(scene, 244, 20, stage.environment.toUpperCase(), TYPE.tiny, COLORS.muted).setScrollFactor(0).setDepth(101);
     text(scene, 244, 33, "ESC PAUSE", TYPE.tiny, COLORS.arc).setScrollFactor(0).setDepth(101);
     text(scene, 244, 46, "60 HZ", TYPE.tiny, COLORS.dim).setScrollFactor(0).setDepth(101);
