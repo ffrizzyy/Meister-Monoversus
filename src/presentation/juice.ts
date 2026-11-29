@@ -31,7 +31,7 @@ export class Juice {
       particle.view.setVisible(false);
     });
     this.numbers = new FixedPool(16, () => {
-      const number = { view: scene.add.text(0, 0, "", { fontFamily: "monospace", fontSize: "7px", color: "#ffffff" }).setResolution(2).setVisible(false).setDepth(90), life: 0 };
+      const number = { view: scene.add.text(0, 0, "", { fontFamily: "monospace", fontSize: "7px", color: "#ffffff" }).setResolution(1).setVisible(false).setDepth(90), life: 0 };
       this.allNumbers.push(number);
       return number;
     }, (number) => {

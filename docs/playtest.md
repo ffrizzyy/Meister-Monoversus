@@ -30,6 +30,7 @@
 
 - [x] Stage 1 renders HUD, player, waves, and procedural city layers.
 - [x] Movement and light/heavy attacks produce hits and combo counts.
+- [x] Space jumps, Shift crouches, and Shift + Special selects the down special.
 - [x] Weapon fire consumes ammo and creates projectiles.
 - [x] Enemy attacks can damage and kill the player.
 - [x] Death overlay appears and Enter retries the checkpoint.
@@ -64,6 +65,7 @@
 - Stress-mode alien shadows caused a render bottleneck; suppressing them restored approximately 60 FPS.
 - Pause quit labeling was incorrect; Q now returns to the appropriate menu.
 - HUD controls listed shoot and super on the wrong keys.
+- UI text used 2× resolution and selected labels used fractional scaling, causing resampling blur; text now stays at native resolution and the canvas scales in whole device pixels.
 - Missing favicon produced a console 404; an inline favicon now removes it.
 - Stage 10 boss HP and reward dipped below stage 9; Void Warden now follows the monotonic curve.
 

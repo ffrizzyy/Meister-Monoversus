@@ -6,8 +6,8 @@ export const KEY_BINDINGS: Readonly<Record<PlayerIndex, KeyBindings>> = {
   0: {
     left: [65],
     right: [68],
-    jump: [87],
-    crouch: [83],
+    jump: [32],
+    crouch: [16],
     light: [74],
     heavy: [75],
     special: [76],

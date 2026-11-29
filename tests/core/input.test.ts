@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { KEY_BINDINGS } from "../../src/data/bindings";
 import { InputBuffer, InputSampler } from "../../src/core/input";
+
+describe("Keyboard bindings", () => {
+  it("uses Space and Shift for player-one jump and crouch", () => {
+    expect(KEY_BINDINGS[0].jump).toEqual([32]);
+    expect(KEY_BINDINGS[0].crouch).toEqual([16]);
+  });
+});
 
 describe("InputBuffer", () => {
   it("accepts a press through frame N+6 and rejects it at N+7", () => {

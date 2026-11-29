@@ -15,7 +15,7 @@ The deterministic foundation: a fixed 60 Hz simulation, an action-based input la
 7. **Scene flow.** Boot → Title → CharSelect → StageSelect → Stage → Results → Shop → StageSelect, plus Ending after stage 12, as a small state machine with explicit transitions. There is no game-over scene: death shows a retry overlay inside the Stage scene (checkpoints, unlimited retries).
 8. **Resolution.** Internal 384x216, integer-scaled to fit the window, `pixelArt: true`, smoothing off.
 9. **Generic object pool.** `Pool<T>` with fixed capacity, `acquire()` / `release()`, no allocation after creation. It lives in `core` so that `roster` (projectiles), `enemies` (aliens) and `presentation` (effects) can share it without circular dependencies.
-10. **Default keyboard bindings (P1):** A/D move, W jump, S crouch, J light, K heavy, L special, U shoot, I super, Esc pause. P2 map (arrows + numpad) exists as data but is unused in v1.
+10. **Default keyboard bindings (P1):** A/D move, Space jump, Shift crouch, J light, K heavy, L special, U shoot, I super, Esc pause. P2 map (arrows + numpad) exists as data but is unused in v1.
 
 ## Interfaces
 ```ts

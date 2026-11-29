@@ -26,7 +26,12 @@ const game = new Phaser.Game({
 });
 
 function fitIntegerScale(): void {
-  const scale = Math.max(1, Math.floor(Math.min(window.innerWidth / GAME_WIDTH, window.innerHeight / GAME_HEIGHT)));
+  const deviceScale = window.devicePixelRatio || 1;
+  const pixelScale = Math.max(1, Math.floor(Math.min(
+    window.innerWidth * deviceScale / GAME_WIDTH,
+    window.innerHeight * deviceScale / GAME_HEIGHT,
+  )));
+  const scale = pixelScale / deviceScale;
   game.canvas.style.width = `${GAME_WIDTH * scale}px`;
   game.canvas.style.height = `${GAME_HEIGHT * scale}px`;
   game.canvas.style.imageRendering = "pixelated";

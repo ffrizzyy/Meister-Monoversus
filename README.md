@@ -9,15 +9,15 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. The game runs at an internal 384×216 resolution and scales by whole integers with nearest-neighbor rendering.
+Open the local URL printed by Vite. The game runs at an internal 384×216 resolution and scales in whole device-pixel increments with nearest-neighbor rendering.
 
 ### Controls
 
 | Action | Player 1 |
 |---|---|
 | Move | A / D |
-| Jump | W |
-| Crouch / down special modifier | S |
+| Jump | Space |
+| Crouch / down special modifier | Shift |
 | Light attack / combo | J |
 | Heavy attack | K |
 | Special | L |
