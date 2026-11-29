@@ -1,0 +1,78 @@
+# Playtest Checklist
+
+- Date: 2026-11-29
+- Build: local Vite development server
+- Browser: headless Chrome through CDP, plus DOM/runtime inspection
+- Result: core smoke tests passed; full campaign, shop, and ending playthrough remain to be recorded.
+
+## Automated checks
+
+- [x] `npm run typecheck`
+- [x] `npm run lint`
+- [x] `npm run validate`
+- [x] `npm test` — 20 files, 52 tests
+- [x] `npm run build`
+- [x] `npm run docs:frames`
+
+## Menus and persistence
+
+- [x] Boot reaches the title screen without JavaScript exceptions.
+- [x] Campaign opens character select.
+- [x] Character select shows eight fighters, four initially unlocked.
+- [x] Fighter confirmation opens stage select and persists the selection.
+- [x] Stage select shows 12 stages with linear locks.
+- [x] Starting stage 1 creates a checkpoint in `mm_save`.
+- [x] Reloading restores save data and settings.
+- [x] Settings adjust and persist master volume.
+- [x] Pointer targets exist; keyboard navigation is the primary tested path.
+
+## Combat and stage flow
+
+- [x] Stage 1 renders HUD, player, waves, and procedural city layers.
+- [x] Movement and light/heavy attacks produce hits and combo counts.
+- [x] Weapon fire consumes ammo and creates projectiles.
+- [x] Enemy attacks can damage and kill the player.
+- [x] Death overlay appears and Enter retries the checkpoint.
+- [x] Retry restores HP, position, wave, cash, and ammo.
+- [x] Escape pauses; Escape/P resumes; R restarts; Q quits.
+- [x] Boss arena and boss HP bar render in Boss Test.
+- [ ] Neutral, forward, and down specials verified separately for all eight fighters.
+- [ ] Super meter fill, spend, invulnerability, and animation verified in a live match.
+- [ ] Jump, crouch, launcher, juggle, and get-up invulnerability verified in a live match.
+- [ ] Weapon patterns for burst, arc, piercing, deploy, and beam verified in a live match.
+- [ ] Health, cash, and weapon-boost pickups verified in a live match.
+- [ ] Healing item purchase and H-key use verified in campaign.
+- [ ] Wave checkpoint rollback of post-checkpoint cash verified in a live run.
+- [ ] Stage clear, results, shop purchase, reload persistence, and next-stage unlock verified end to end.
+- [ ] All 12 stages and all 12 bosses cleared.
+- [ ] Final boss phases at 100%, 66%, 33%, and 15% verified.
+- [ ] Ending screen and campaign record verified after stage 12.
+
+## Alternate modes
+
+- [x] Training spawns replenishable high-HP, low-damage drones.
+- [x] Boss Test starts directly with Monoversus Core and locks the arena.
+- [x] Stress Test keeps 350 aliens active and shows live count/frame time.
+- [x] Stress Test measured 10.7 ms / 60 FPS after render optimization.
+- [x] No JavaScript exceptions during menu, campaign, training, boss, or stress smoke tests.
+
+## Issues found and fixed
+
+- Reused Web Audio oscillators threw `InvalidStateError`; SFX now create one-shot oscillators while gain voices are pooled.
+- Stress aliens spawned outside the initial camera view; the player and swarm now share the stage center.
+- Stress mode lacked the required active-count and frame-time readout.
+- Stress-mode alien shadows caused a render bottleneck; suppressing them restored approximately 60 FPS.
+- Pause quit labeling was incorrect; Q now returns to the appropriate menu.
+- HUD controls listed shoot and super on the wrong keys.
+- Missing favicon produced a console 404; an inline favicon now removes it.
+- Stage 10 boss HP and reward dipped below stage 9; Void Warden now follows the monotonic curve.
+
+## Follow-up manual pass
+
+- [ ] Complete stage 1 with each of the four starters.
+- [ ] Buy each upgrade at least once and confirm its gameplay effect.
+- [ ] Clear stages 3, 6, 9, and 12 to verify retroactive fighter unlocks.
+- [ ] Play a full run through results, shop, and ending.
+- [ ] Test corrupted and unavailable `localStorage` fallbacks in-browser.
+- [ ] Repeat stress and scene restarts while watching memory and console output.
+- [ ] Validate integer scaling at small, standard, and large viewport sizes.

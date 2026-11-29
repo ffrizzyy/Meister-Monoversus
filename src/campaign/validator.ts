@@ -23,9 +23,13 @@ export function validateCampaign(): string[] {
     if (stage.length <= 384) errors.push(`Stage ${stage.id}: invalid length`);
     if (index > 0) {
       const previous = STAGES[index - 1]!;
+      const previousBoss = BOSSES.find((boss) => boss.id === previous.boss);
+      const boss = BOSSES.find((candidate) => candidate.id === stage.boss);
       if (stage.multipliers.hp < previous.multipliers.hp || stage.multipliers.damage < previous.multipliers.damage || stage.multipliers.cash < previous.multipliers.cash) {
         errors.push(`Stage ${stage.id}: multipliers must be monotonic`);
       }
+      if (previousBoss && boss && boss.hp < previousBoss.hp) errors.push(`Stage ${stage.id}: boss HP must not decrease`);
+      if (previousBoss && boss && boss.reward < previousBoss.reward) errors.push(`Stage ${stage.id}: boss reward must not decrease`);
     }
   }
   for (const table of WAVE_TABLES) {
