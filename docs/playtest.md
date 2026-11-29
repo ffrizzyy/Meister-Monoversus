@@ -25,7 +25,7 @@
 - [x] Reloading restores save data and settings.
 - [x] Settings adjust and persist master volume, including pointer clicks from 0%.
 - [x] Pointer targets and coordinate mapping verified at fractional and integer scales; keyboard navigation remains fully supported.
-- [x] 2,448 rendered letters across 259 text objects match canonical per-size glyph bitmaps; title, settings, select screens, HUD, pause, death, results, shop, and ending have no text clipping.
+- [x] Full text audit passed: 605 alphabet renders across 11 sizes and 157 dynamic UI states, including locked/unlocked fighters and stages, settings, HUD extremes, pause/death, results, shop, and ending. Every rendered texture matches the canonical renderer pixel-for-pixel, with no clipping or missing glyphs.
 
 ## Combat and stage flow
 
@@ -66,7 +66,7 @@
 - Stress-mode alien shadows caused a render bottleneck; suppressing them restored approximately 60 FPS.
 - Pause quit labeling was incorrect; Q now returns to the appropriate menu.
 - HUD controls listed shoot and super on the wrong keys.
-- UI text was resampled and mixed font families, causing blur and inconsistent lettering; text now uses one regular pixel font, renders at 4×, and is alpha-thresholded to game pixels. Per-character caching and integer glyph placement remove Canvas kerning variants within words. Canvas scaling uses integer physical-pixel scale at ≥2× and fractional fit below 2×.
+- UI text was resampled and mixed font families, causing blur and inconsistent lettering; text now uses one regular pixel font and a single 32 px master rasterized at 8× resolution. Every size is produced by deterministic area sampling and alpha thresholding (96/255 generally, 32/255 for small punctuation), so repeated letters keep identical masks without independent font hinting. Per-character caching, integer placement, integer physical-pixel scaling at ≥2×, and fractional fit below 2× keep the result crisp.
 - Missing favicon produced a console 404; the bundled `branding/favicon.ico` now removes it.
 - Stage 10 boss HP and reward dipped below stage 9; Void Warden now follows the monotonic curve.
 - Manual canvas resizing left Phaser's cached pointer bounds stale; scale changes now refresh the input transform.

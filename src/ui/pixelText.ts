@@ -1,8 +1,17 @@
 import Phaser from "phaser";
 
 const BODY_FONT = '"Pixelify Sans"';
-const OVERSAMPLE = 4;
+const MASTER_SIZE = 32;
+const MASTER_LINE_HEIGHT = Math.ceil(MASTER_SIZE * 1.2);
+const OVERSAMPLE = 8;
+const MIN_COVERAGE = 96;
+const MIN_PUNCTUATION_COVERAGE = 32;
 let textureId = 0;
+
+interface MasterGlyph {
+  advance: number;
+  pixels: ImageData | null;
+}
 
 interface Glyph {
   advance: number;
@@ -12,11 +21,12 @@ interface Glyph {
 
 interface GlyphSet {
   size: number;
-  context: CanvasRenderingContext2D;
   glyphs: Map<string, Glyph>;
 }
 
+const masterGlyphs = new Map<string, MasterGlyph>();
 const glyphSets = new Map<number, GlyphSet>();
+let masterContext: CanvasRenderingContext2D | null = null;
 
 function normalize(value: string): string {
   return value
@@ -28,103 +38,140 @@ function normalize(value: string): string {
     .toUpperCase();
 }
 
-function font(size: number, oversampled = false): string {
-  const pixels = size * (oversampled ? OVERSAMPLE : 1);
-  return `400 ${pixels}px ${BODY_FONT}`;
-}
-
 function lineHeight(size: number): number {
   return Math.ceil(size * 1.2);
 }
 
-function getGlyphSet(size: number): GlyphSet {
-  const existing = glyphSets.get(size);
-  if (existing) return existing;
+function getMasterContext(): CanvasRenderingContext2D {
+  if (masterContext) return masterContext;
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Canvas 2D context unavailable");
-  context.font = font(size, true);
+  context.font = `400 ${MASTER_SIZE * OVERSAMPLE}px ${BODY_FONT}`;
   context.fontKerning = "none";
   context.textBaseline = "top";
-  const glyphSet = { size, context, glyphs: new Map<string, Glyph>() };
-  glyphSets.set(size, glyphSet);
-  return glyphSet;
+  masterContext = context;
+  return context;
 }
 
-function thresholdGlyph(source: ImageData, width: number, height: number): HTMLCanvasElement {
+function createMasterGlyph(character: string): MasterGlyph {
+  const measuredWidth = getMasterContext().measureText(character).width;
+  const advance = Math.max(1, Math.ceil(measuredWidth / OVERSAMPLE));
+  if (character === " ") return { advance, pixels: null };
+
+  const width = Math.max(OVERSAMPLE, Math.ceil(measuredWidth) + OVERSAMPLE);
+  const height = MASTER_LINE_HEIGHT * OVERSAMPLE;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Canvas 2D context unavailable");
+  context.font = `400 ${MASTER_SIZE * OVERSAMPLE}px ${BODY_FONT}`;
+  context.fontKerning = "none";
+  context.textBaseline = "top";
+  context.fillStyle = "#ffffff";
+  context.fillText(character, 0, 0);
+  return { advance, pixels: context.getImageData(0, 0, width, height) };
+}
+
+function masterGlyph(character: string): MasterGlyph {
+  const existing = masterGlyphs.get(character);
+  if (existing) return existing;
+  const created = createMasterGlyph(character);
+  masterGlyphs.set(character, created);
+  return created;
+}
+
+function averageAlpha(
+  source: Uint8ClampedArray,
+  sourceWidth: number,
+  sourceHeight: number,
+  left: number,
+  top: number,
+  right: number,
+  bottom: number,
+): number {
+  const x0 = Math.min(sourceWidth, Math.max(0, Math.floor(left)));
+  const y0 = Math.min(sourceHeight, Math.max(0, Math.floor(top)));
+  const x1 = Math.min(sourceWidth, Math.max(x0 + 1, Math.ceil(right)));
+  const y1 = Math.min(sourceHeight, Math.max(y0 + 1, Math.ceil(bottom)));
+  let alpha = 0;
+  let samples = 0;
+  for (let y = y0; y < y1; y += 1) {
+    for (let x = x0; x < x1; x += 1) {
+      alpha += source[(y * sourceWidth + x) * 4 + 3]!;
+      samples += 1;
+    }
+  }
+  return samples > 0 ? alpha / samples : 0;
+}
+
+function createGlyph(size: number, character: string): Glyph {
+  const master = masterGlyph(character);
+  const scale = size / MASTER_SIZE;
+  const advance = Math.max(1, Math.ceil(master.advance * scale));
+  const source = master.pixels;
+  if (!source) return { advance, offsetX: 0, canvas: null };
+
+  const width = Math.max(1, Math.ceil((source.width / OVERSAMPLE) * scale));
+  const height = lineHeight(size);
+  const verticalScale = height / MASTER_LINE_HEIGHT;
+  const coverage = character === "." || character === "," || character === ":" || character === ";"
+    ? MIN_PUNCTUATION_COVERAGE
+    : MIN_COVERAGE;
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Canvas 2D context unavailable");
   const output = context.createImageData(width, height);
+  let left = width;
+  let right = -1;
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
-      let alpha = 0;
-      for (let sampleY = 0; sampleY < OVERSAMPLE; sampleY += 1) {
-        for (let sampleX = 0; sampleX < OVERSAMPLE; sampleX += 1) {
-          const sourceX = x * OVERSAMPLE + sampleX;
-          const sourceY = y * OVERSAMPLE + sampleY;
-          if (sourceX >= source.width || sourceY >= source.height) continue;
-          alpha += source.data[(sourceY * source.width + sourceX) * 4 + 3]!;
-        }
-      }
+      const alpha = averageAlpha(
+        source.data,
+        source.width,
+        source.height,
+        x * OVERSAMPLE / scale,
+        y * OVERSAMPLE / verticalScale,
+        (x + 1) * OVERSAMPLE / scale,
+        (y + 1) * OVERSAMPLE / verticalScale,
+      );
       const offset = (y * width + x) * 4;
       output.data[offset] = 255;
       output.data[offset + 1] = 255;
       output.data[offset + 2] = 255;
-      output.data[offset + 3] = alpha >= OVERSAMPLE * OVERSAMPLE * 128 ? 255 : 0;
-    }
-  }
-  context.putImageData(output, 0, 0);
-  return canvas;
-}
-
-function createGlyph(glyphSet: GlyphSet, character: string): Glyph {
-  const measuredWidth = glyphSet.context.measureText(character).width;
-  const advance = Math.max(1, Math.ceil(measuredWidth / OVERSAMPLE));
-  if (character === " ") return { advance, offsetX: 0, canvas: null };
-
-  const highWidth = Math.max(OVERSAMPLE, Math.ceil(measuredWidth) + OVERSAMPLE);
-  const highHeight = Math.max(OVERSAMPLE, lineHeight(glyphSet.size) * OVERSAMPLE);
-  const highCanvas = document.createElement("canvas");
-  highCanvas.width = highWidth;
-  highCanvas.height = highHeight;
-  const highContext = highCanvas.getContext("2d");
-  if (!highContext) throw new Error("Canvas 2D context unavailable");
-  highContext.font = font(glyphSet.size, true);
-  highContext.fontKerning = "none";
-  highContext.textBaseline = "top";
-  highContext.fillStyle = "#ffffff";
-  highContext.fillText(character, 0, 0);
-
-  const bitmap = thresholdGlyph(highContext.getImageData(0, 0, highWidth, highHeight), Math.ceil(highWidth / OVERSAMPLE), highHeight / OVERSAMPLE);
-  const pixels = bitmap.getContext("2d")!.getImageData(0, 0, bitmap.width, bitmap.height).data;
-  let left = bitmap.width;
-  let right = -1;
-  for (let y = 0; y < bitmap.height; y += 1) {
-    for (let x = 0; x < bitmap.width; x += 1) {
-      if (pixels[(y * bitmap.width + x) * 4 + 3]! === 0) continue;
+      output.data[offset + 3] = alpha >= coverage ? 255 : 0;
+      if (output.data[offset + 3] === 0) continue;
       left = Math.min(left, x);
       right = Math.max(right, x);
     }
   }
   if (right < left) return { advance, offsetX: 0, canvas: null };
+  context.putImageData(output, 0, 0);
+  const cropped = document.createElement("canvas");
+  cropped.width = right - left + 1;
+  cropped.height = height;
+  const croppedContext = cropped.getContext("2d");
+  if (!croppedContext) throw new Error("Canvas 2D context unavailable");
+  croppedContext.imageSmoothingEnabled = false;
+  croppedContext.drawImage(canvas, left, 0, cropped.width, height, 0, 0, cropped.width, height);
+  return { advance: Math.max(advance, left + cropped.width), offsetX: left, canvas: cropped };
+}
 
-  const canvas = document.createElement("canvas");
-  canvas.width = right - left + 1;
-  canvas.height = bitmap.height;
-  const context = canvas.getContext("2d");
-  if (!context) throw new Error("Canvas 2D context unavailable");
-  context.imageSmoothingEnabled = false;
-  context.drawImage(bitmap, left, 0, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
-  return { advance: Math.max(advance, left + canvas.width), offsetX: left, canvas };
+function getGlyphSet(size: number): GlyphSet {
+  const existing = glyphSets.get(size);
+  if (existing) return existing;
+  const glyphSet = { size, glyphs: new Map<string, Glyph>() };
+  glyphSets.set(size, glyphSet);
+  return glyphSet;
 }
 
 function glyph(glyphSet: GlyphSet, character: string): Glyph {
   const existing = glyphSet.glyphs.get(character);
   if (existing) return existing;
-  const created = createGlyph(glyphSet, character);
+  const created = createGlyph(glyphSet.size, character);
   glyphSet.glyphs.set(character, created);
   return created;
 }
