@@ -116,6 +116,8 @@ export class StageScene extends Phaser.Scene {
   private trainingTimer = 0;
   private deathElapsed = 0;
   private completed = false;
+  private stressLabel: Phaser.GameObjects.Text | null = null;
+  private frameTimeMs = 16.67;
 
   constructor(key = "stage") {
     super(key);
@@ -141,6 +143,8 @@ export class StageScene extends Phaser.Scene {
     this.trainingTimer = 0;
     this.deathElapsed = 0;
     this.completed = false;
+    this.stressLabel = null;
+    this.frameTimeMs = 16.67;
     this.alienViews.clear();
     this.projectileViews.clear();
     this.deployableViews.clear();
@@ -191,10 +195,15 @@ export class StageScene extends Phaser.Scene {
       this.spawnBoss();
       this.hud.announce("BOSS TEST", 120);
     } else {
+      const center = Math.floor(this.stage.length / 2);
+      this.player.x = center;
       for (let index = 0; index < 350; index += 1) {
-        this.spawnAlien("drone", index % 2 === 0 ? "left" : "right", 0.7, 0.2, Math.floor(this.stage.length / 2) + (index % 240) - 120);
+        this.spawnAlien("drone", index % 2 === 0 ? "left" : "right", 0.7, 0, center + (index % 370) - 185);
       }
       this.hud.announce("STRESS TEST — 350 ALIENS", 150);
+    }
+    if (this.mode === "stress") {
+      this.stressLabel = text(this, 12, 51, "ALIENS 350 / 400\n0.0 MS", 7, COLORS.accent).setScrollFactor(0).setDepth(110);
     }
     this.syncViews();
   }
@@ -243,12 +252,18 @@ export class StageScene extends Phaser.Scene {
     this.input.keyboard?.on("keydown-R", this.onRetryKey, this);
     this.input.keyboard?.on("keydown-ENTER", this.onRetryKey, this);
     this.input.keyboard?.on("keydown-H", this.onHealKey, this);
+    const keyboard = this.input.keyboard;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (!event.repeat && event.key.toLowerCase() === "q") this.onQuitKey();
+    };
+    keyboard?.on("keydown", onKeyDown);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.input.keyboard?.off("keydown-ESC", this.onPauseKey, this);
       this.input.keyboard?.off("keydown-P", this.onPauseKey, this);
       this.input.keyboard?.off("keydown-R", this.onRetryKey, this);
       this.input.keyboard?.off("keydown-ENTER", this.onRetryKey, this);
       this.input.keyboard?.off("keydown-H", this.onHealKey, this);
+      keyboard?.off("keydown", onKeyDown);
     });
   }
 
@@ -278,13 +293,17 @@ export class StageScene extends Phaser.Scene {
     this.hud.announce("HEALING ITEM USED", 60);
   }
 
+  private onQuitKey(): void {
+    if (this.status === "paused" || this.status === "dead") this.quit();
+  }
+
   private showPause(): void {
     this.pausePanel = this.add.container(192, 108).setScrollFactor(0).setDepth(200);
     this.pausePanel.add(this.add.rectangle(0, 0, 230, 92, COLORS.background, 0.94).setStrokeStyle(1, COLORS.border));
     const title = text(this, 0, -27, "PAUSED", 16, COLORS.text).setOrigin(0.5);
     const resume = text(this, 0, -3, "ESC / P  RESUME", 8, COLORS.accent).setOrigin(0.5);
     const retry = text(this, 0, 14, "R  RESTART CHECKPOINT", 8, COLORS.text).setOrigin(0.5);
-    const quit = text(this, 0, 31, "ESC  RESUME", 8, COLORS.muted).setOrigin(0.5);
+    const quit = text(this, 0, 31, "Q  QUIT", 8, COLORS.muted).setOrigin(0.5);
     this.pausePanel.add([title, resume, retry, quit]);
   }
 
@@ -410,12 +429,14 @@ export class StageScene extends Phaser.Scene {
       const playerHit = combatantHitsCombatant(this.boss, this.player, this.frame);
       if (playerHit) this.onPlayerHit(playerHit.damage);
     }
-    for (const alien of this.aliens.aliens) {
-      if (!alien.active || alien.dead) continue;
-      const hit = liteHitsCombatant(alien, this.player);
-      if (hit) {
-        this.onPlayerHit(hit.damage);
-        break;
+    if (this.mode !== "stress") {
+      for (const alien of this.aliens.aliens) {
+        if (!alien.active || alien.dead) continue;
+        const hit = liteHitsCombatant(alien, this.player);
+        if (hit) {
+          this.onPlayerHit(hit.damage);
+          break;
+        }
       }
     }
 
@@ -781,7 +802,7 @@ export class StageScene extends Phaser.Scene {
       view.sprite.setVisible(visible).setPosition(Math.round(alien.x), Math.round(GROUND_Y + alien.y)).setFlipX(alien.facing === -1);
       view.sprite.clearTint();
       if (alien.state === "hitstun" || alien.hitstop > 0) view.sprite.setTintFill(0xffffff);
-      view.shadow.setVisible(visible).setPosition(Math.round(alien.x), GROUND_Y + 1);
+      view.shadow.setVisible(visible && this.mode !== "stress").setPosition(Math.round(alien.x), GROUND_Y + 1);
       const ratio = Math.max(0, alien.hp / alien.maxHp);
       view.healthBack.setVisible(visible && ratio < 1).setPosition(Math.round(alien.x), GROUND_Y + alien.y - 34);
       view.health.setVisible(visible && ratio < 1).setPosition(Math.round(alien.x) - 11, GROUND_Y + alien.y - 34).setSize(22 * ratio, 2);
@@ -815,6 +836,11 @@ export class StageScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
+    this.frameTimeMs += (Math.max(0.1, delta) - this.frameTimeMs) * 0.08;
+    if (this.stressLabel && this.frame % 10 === 0) {
+      const fps = Math.round(1000 / this.frameTimeMs);
+      this.stressLabel.setText(`ALIENS ${this.aliens.active} / 400\n${this.frameTimeMs.toFixed(1)} MS  ${fps} FPS`);
+    }
     if (this.status === "dead") {
       this.deathElapsed += delta;
       this.syncViews();

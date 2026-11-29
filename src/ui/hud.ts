@@ -56,7 +56,7 @@ export class Hud {
     this.bossPanel.add(this.bossPhase);
 
     this.announcement = text(scene, 192, 96, "", 16, COLORS.text).setOrigin(0.5).setScrollFactor(0).setDepth(120).setVisible(false);
-    text(scene, 7, 207, "A/D MOVE  W JUMP  S CROUCH  J LIGHT  K HEAVY  L SPECIAL  U SUPER  I FIRE", 6, COLORS.muted)
+    text(scene, 7, 207, "A/D MOVE  W JUMP  S CROUCH  J LIGHT  K HEAVY  L SPECIAL  U SHOOT  I SUPER", 6, COLORS.muted)
       .setScrollFactor(0).setDepth(105);
     text(scene, 377, 207, "60 Hz", 6, COLORS.muted).setOrigin(1, 0).setScrollFactor(0).setDepth(105);
   }
