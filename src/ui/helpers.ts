@@ -1,17 +1,17 @@
 import Phaser from "phaser";
-import { PixelText } from "./pixelText";
+import { UiText } from "./fontText";
 import { COLORS, SPACE, TYPE } from "./theme";
 
-export type UiText = PixelText;
+export type { UiText } from "./fontText";
 
 export interface UiButton {
   background: Phaser.GameObjects.Rectangle;
-  label: PixelText;
+  label: UiText;
   shadow: Phaser.GameObjects.Rectangle;
 }
 
-export function text(scene: Phaser.Scene, x: number, y: number, value: string, size: number = TYPE.body, color: number = COLORS.text): PixelText {
-  return new PixelText(scene, Math.round(x), Math.round(y), value, size, color).setOrigin(0, 0);
+export function text(scene: Phaser.Scene, x: number, y: number, value: string, size: number = TYPE.body, color: number = COLORS.text): UiText {
+  return new UiText(scene, x, y, value, size, color).setOrigin(0, 0);
 }
 
 export function panel(scene: Phaser.Scene, x: number, y: number, width: number, height: number, fill: number = COLORS.panel, alpha = 1, shadowColor: number = COLORS.line): Phaser.GameObjects.Rectangle {
@@ -68,7 +68,7 @@ export function brandMask(scene: Phaser.Scene, x: number, y: number, scale = 1):
     .setScale(Math.max(1, Math.round(scale)));
 }
 
-export function header(scene: Phaser.Scene, value: string, x = 12, y = 8, color: number = COLORS.gold): PixelText {
+export function header(scene: Phaser.Scene, value: string, x = 12, y = 8, color: number = COLORS.gold): UiText {
   scene.add.rectangle(x, y + 12, 4, 24, color);
   return text(scene, x + 12, y, value, TYPE.heading, color);
 }

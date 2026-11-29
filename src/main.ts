@@ -36,7 +36,7 @@ function fitCanvasScale(): void {
   const deviceScale = window.devicePixelRatio || 1;
   const fitScale = Math.min(window.innerWidth / GAME_WIDTH, window.innerHeight / GAME_HEIGHT);
   const idealPixelScale = fitScale * deviceScale;
-  // Half-pixel steps below 2x keep every glyph on the same physical-pixel phase.
+  // Stable display scales keep the pixel-art canvas crisp while font textures retain their detail.
   const pixelScale = snapDisplayScale(idealPixelScale);
   const scale = pixelScale / deviceScale;
   const width = `${GAME_WIDTH * scale}px`;

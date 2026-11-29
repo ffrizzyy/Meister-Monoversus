@@ -27,7 +27,7 @@ Audio starts only after a browser gesture. Volume, mute, and audio preferences a
 
 ## Fonts and runtime
 
-- All UI labels use bundled Pixelify Sans 400 through `src/ui/pixelText.ts`; Press Start 2P is removed. Each character is rasterized once from a 32 px master at 8× resolution, deterministically area-sampled into each target game-pixel size, alpha-thresholded, and cached. Glyph advances, line heights, texture dimensions, and text positions use a two-game-pixel grid. The 384×216 canvas scales at integer physical-pixel ratios at 2× or above and half-step ratios below 2×, with device-pixel-ratio changes observed, so identical letters retain the same sampling phase. General glyphs use 96/255 coverage; `.`, `,`, `:`, and `;` use 32/255 so small punctuation remains visible.
+- All UI labels use bundled Pixelify Sans 400 through `src/ui/fontText.ts`. Phaser Text renders the font through the browser Canvas API at 4× texture resolution, preserving the font's native glyph shapes instead of drawing letters manually. The 384×216 canvas scales at integer physical-pixel ratios at 2× or above and half-step ratios below 2×, with device-pixel-ratio changes observed, so text and pixel art stay crisp across displays.
 - Phaser is consumed as an npm dependency and is not copied into this asset inventory.
 
 ## Regeneration

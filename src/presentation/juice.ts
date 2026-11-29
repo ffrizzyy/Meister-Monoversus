@@ -1,6 +1,5 @@
 import Phaser from "phaser";
 import { FixedPool } from "../core/pool";
-import { snapTextCoordinate } from "../core/constants";
 import { COLORS } from "../ui/theme";
 import { text, type UiText } from "../ui/helpers";
 
@@ -66,8 +65,8 @@ export class Juice {
     const number = this.numbers.acquire();
     if (!number) return;
     number.life = 0.65;
-    number.x = snapTextCoordinate(x);
-    number.y = snapTextCoordinate(y);
+    number.x = x;
+    number.y = y;
     number.view.setText(String(damage)).setPosition(number.x, number.y).setColor(COLORS.cash).setVisible(true).setAlpha(1);
   }
 
@@ -85,7 +84,7 @@ export class Juice {
       if (number.life <= 0) continue;
       number.life -= deltaSeconds;
       number.y -= 18 * deltaSeconds;
-      number.view.setPosition(number.x, snapTextCoordinate(number.y));
+      number.view.setPosition(number.x, number.y);
       number.view.setAlpha(Math.max(0, number.life / 0.65));
       if (number.life <= 0) this.numbers.release(number);
     }

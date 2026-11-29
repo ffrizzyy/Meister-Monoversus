@@ -101,7 +101,7 @@ export class TitleScene extends Phaser.Scene {
       this.menuMarkers.push(marker);
       this.menuLabels.push(label);
     });
-    this.prompt = text(this, 22, 174, "ARROWS + ENTER TO SELECT", TYPE.tiny, COLORS.muted);
+    this.prompt = text(this, 22, 178, "ARROWS + ENTER TO SELECT", TYPE.tiny, COLORS.muted);
     text(this, 22, 202, "UP/DOWN NAVIGATE   ENTER CHOOSE", TYPE.tiny, COLORS.text);
   }
 
@@ -109,8 +109,8 @@ export class TitleScene extends Phaser.Scene {
     text(this, 246, 72, "CAMPAIGN RECORD", TYPE.label, COLORS.cash);
     const fighter = FIGHTERS.find((candidate) => candidate.id === this.session.store.save.selectedFighter) ?? FIGHTERS[0]!;
     this.recordPortrait = portrait(this, 226, 94, `${fighter.id}-idle`);
-    this.recordName = text(this, 250, 82, fighter.name.toUpperCase(), TYPE.label);
-    this.recordArchetype = text(this, 250, 97, fighter.archetype.toUpperCase(), TYPE.tiny, COLORS.muted);
+    this.recordName = text(this, 250, 86, fighter.name.toUpperCase(), TYPE.label);
+    this.recordArchetype = text(this, 250, 101, fighter.archetype.toUpperCase(), TYPE.tiny, COLORS.muted);
     text(this, 216, 113, "STAGES CLEARED", TYPE.tiny, COLORS.muted);
     this.recordProgress = text(this, 216, 123, `${this.session.store.save.clearedStages.length} / 12`, TYPE.title, COLORS.health);
     text(this, 216, 147, `CASH $${this.session.store.save.cash}`, TYPE.label, COLORS.cash);

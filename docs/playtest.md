@@ -1,6 +1,6 @@
 # Playtest Checklist
 
-- Date: 2026-11-29
+- Date: 2026-11-30
 - Build: local Vite development server
 - Browser: headless Chrome through CDP, plus DOM/runtime inspection
 - Result: automated checks and browser UI smoke tests passed; a complete manual campaign playthrough remains to be recorded.
@@ -10,7 +10,7 @@
 - [x] `npm run typecheck`
 - [x] `npm run lint`
 - [x] `npm run validate`
-- [x] `npm test` — 21 files, 58 tests
+- [x] `npm test` — 21 files, 57 tests
 - [x] `npm run build`
 - [x] `npm run docs:frames`
 
@@ -25,7 +25,8 @@
 - [x] Reloading restores save data and settings.
 - [x] Settings adjust and persist master volume, including pointer clicks from 0%.
 - [x] Pointer targets and coordinate mapping verified at fractional and integer scales; keyboard navigation remains fully supported.
-- [x] Full text audit passed: 605 alphabet renders across 11 sizes, 10 static scenes, and 442 dynamic UI states, including locked/unlocked fighters and stages, settings, every shop fighter/tier/upgrade combination, HUD extremes, all 12 bosses and 37 boss-phase states, pause/death, results, and ending. Every rendered texture matches the canonical renderer pixel-for-pixel, with no clipping, missing glyphs, off-grid coordinates, or unsupported origins.
+- [x] Full text audit passed: 10 static scene states and 757 dynamic UI states covering 20,108 rendered text objects, including locked/unlocked fighters and stages, checkpoint states, settings, every shop fighter/tier/upgrade combination, HUD extremes, all 12 bosses and boss-phase states, pause/death, results for every stage, and ending records for every fighter. Every visible text object uses Pixelify Sans at 4× texture resolution, stays within the 384×216 canvas, and has no text-to-text overlap; canvas scaling remains on the expected integer/half-step physical-pixel grid at every tested viewport and DPR.
+- [x] Title typography visually reviewed at 1536×864; viewport/DPR checks passed at 738×337 / 1.25, 800×450 / 1.5, 1152×648 / 1, and 320×180 / 1.
 
 ## Combat and stage flow
 
@@ -66,7 +67,7 @@
 - Stress-mode alien shadows caused a render bottleneck; suppressing them restored approximately 60 FPS.
 - Pause quit labeling was incorrect; Q now returns to the appropriate menu.
 - HUD controls listed shoot and super on the wrong keys.
-- UI text was resampled and mixed font families, causing blur and inconsistent lettering; text now uses one regular pixel font and a single 32 px master rasterized at 8× resolution. Every size is produced by deterministic area sampling and alpha thresholding (96/255 generally, 32/255 for small punctuation), so repeated letters keep identical masks without independent font hinting. Per-character caching, a two-game-pixel layout grid, integer physical-pixel scaling at ≥2×, half-step scaling below 2×, and DPR-change observation keep the result crisp and phase-consistent.
+- UI lettering previously used a hand-built glyph rasterizer, which produced inconsistent strokes and fragile small-size punctuation; UI text now uses Phaser Text with bundled Pixelify Sans at 4× texture resolution, preserving real font glyph shapes and avoiding custom glyph drawing.
 - Missing favicon produced a console 404; the bundled `branding/favicon.ico` now removes it.
 - Stage 10 boss HP and reward dipped below stage 9; Void Warden now follows the monotonic curve.
 - Manual canvas resizing left Phaser's cached pointer bounds stale; scale changes now refresh the input transform.
