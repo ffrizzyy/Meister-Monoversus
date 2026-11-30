@@ -3,7 +3,7 @@ import { FixedStepClock } from "../core/loop";
 import { mulberry32, type Rng } from "../core/rng";
 import { KeyboardController } from "../core/phaser/keyboard";
 import { sessionFromRegistry, type GameSession } from "../core/phaser/session";
-import { GROUND_Y, STEP_MS } from "../core/constants";
+import { GAME_WIDTH, GROUND_Y, STEP_MS } from "../core/constants";
 import { Combatant } from "../combat/combatant";
 import type { LiteCombatant } from "../combat/lite";
 import { isActive } from "../combat/moves";
@@ -30,7 +30,7 @@ import { unlockAfterStage } from "../roster/unlock";
 import { Hud } from "../ui/hud";
 import { Juice } from "../presentation/juice";
 import { COLORS, TYPE } from "../ui/theme";
-import { button, panel, text, type UiText } from "../ui/helpers";
+import { button, configureRenderCamera, panel, text, type UiText } from "../ui/helpers";
 
 export type GameMode = "campaign" | "training" | "boss-test" | "stress";
 
@@ -161,6 +161,7 @@ export class StageScene extends Phaser.Scene {
   }
 
   create(): void {
+    configureRenderCamera(this);
     this.session = sessionFromRegistry(this);
     this.stage = stageById(this.stageId);
     this.fighter = fighterById(this.fighterId);
@@ -168,7 +169,6 @@ export class StageScene extends Phaser.Scene {
     this.rng = mulberry32(0x9e3779b9 ^ (this.stage.id * 2654435761) ^ (this.mode === "training" ? 17 : 0));
     this.cash = this.mode === "campaign" ? this.checkpoint?.cash ?? this.session.store.save.cash : 0;
     this.cameras.main.setBackgroundColor(environmentById(this.stage.environment).sky);
-    this.cameras.main.setBounds(0, 0, this.stage.length, 216);
     this.createBackground();
     this.aliens = new AlienPool(400);
     this.projectiles = new ProjectilePool(300);
@@ -212,6 +212,8 @@ export class StageScene extends Phaser.Scene {
       this.stressLabel = text(this, 12, 74, "ALIENS 350 / 400\n0.0 MS", 7, COLORS.accent).setScrollFactor(0).setDepth(110);
     }
     this.syncViews();
+    this.updateCamera();
+    this.updateCameraTextures();
   }
 
   private createBackground(): void {
@@ -248,8 +250,8 @@ export class StageScene extends Phaser.Scene {
     this.weapon.ammoRegenMultiplier = this.modifiers.ammoRegen;
     this.playerShadow = this.add.ellipse(this.player.x, GROUND_Y + 1, 24, 5, 0x000000, 0.35).setDepth(20);
     this.playerSprite = this.add.sprite(this.player.x, GROUND_Y + this.player.y - 2, `${this.fighter.id}-idle`).setOrigin(0.5, 1).setDepth(30);
-    this.cameras.main.startFollow(this.playerSprite, true, 0.12, 0.12);
-    this.cameras.main.setDeadzone(90, 40);
+    this.cameras.main.scrollX = Math.round(Phaser.Math.Clamp(this.player.x - GAME_WIDTH / 2, 0, Math.max(0, this.stage.length - GAME_WIDTH)));
+    this.cameras.main.scrollY = 0;
   }
 
   private createInput(): void {
@@ -320,6 +322,9 @@ export class StageScene extends Phaser.Scene {
       retry.shadow, retry.background, retry.label,
       quit.shadow, quit.background, quit.label,
     ]);
+    for (const child of this.pausePanel.list) {
+      if ("setScrollFactor" in child && typeof child.setScrollFactor === "function") child.setScrollFactor(0);
+    }
   }
 
   private quit(): void {
@@ -464,7 +469,6 @@ export class StageScene extends Phaser.Scene {
     this.clampActors();
     this.updateWaves();
     this.keys.endStep();
-    this.updateCameraTextures();
   }
 
   private handlePlayerEvents(events: ReturnType<Combatant["step"]>): void {
@@ -804,6 +808,25 @@ export class StageScene extends Phaser.Scene {
       retry.shadow, retry.background, retry.label,
       quit.shadow, quit.background, quit.label,
     ]);
+    for (const child of container.list) {
+      if ("setScrollFactor" in child && typeof child.setScrollFactor === "function") child.setScrollFactor(0);
+    }
+  }
+
+  private updateCamera(): void {
+    const camera = this.cameras.main;
+    const deadzoneLeft = (GAME_WIDTH - 90) / 2;
+    const deadzoneRight = (GAME_WIDTH + 90) / 2;
+    const maxScroll = Math.max(0, this.stage.length - GAME_WIDTH);
+    let targetScroll = camera.scrollX;
+    if (this.playerSprite.x < camera.scrollX + deadzoneLeft) {
+      targetScroll = this.playerSprite.x - deadzoneLeft;
+    } else if (this.playerSprite.x > camera.scrollX + deadzoneRight) {
+      targetScroll = this.playerSprite.x - deadzoneRight;
+    }
+    targetScroll = Phaser.Math.Clamp(targetScroll, 0, maxScroll);
+    camera.scrollX = Math.round(Phaser.Math.Linear(camera.scrollX, targetScroll, 0.12));
+    camera.scrollY = 0;
   }
 
   private updateCameraTextures(): void {
@@ -894,6 +917,8 @@ export class StageScene extends Phaser.Scene {
     }
     this.clock.advance(delta);
     this.syncViews();
+    this.updateCamera();
+    this.updateCameraTextures();
     this.juice.update(delta / 1000);
     this.hud.update(this.player, this.weapon, this.cash, this.waves.waveIndex, this.boss, this.bossDefinition, this.bossController?.phaseIndex ?? 0);
   }

@@ -27,7 +27,7 @@ Audio starts only after a browser gesture. Volume, mute, and audio preferences a
 
 ## Fonts and runtime
 
-- All UI labels use bundled Pixelify Sans 400 through `src/ui/fontText.ts`. Phaser Text renders the font through the browser Canvas API at 4× texture resolution, preserving the font's native glyph shapes instead of drawing letters manually. The 384×216 canvas scales at integer physical-pixel ratios at 2× or above and half-step ratios below 2×, with device-pixel-ratio changes observed, so text and pixel art stay crisp across displays.
+- All UI labels use bundled Pixelify Sans 400 through `src/ui/fontText.ts`. Phaser Text renders the font through the browser Canvas API at 8× texture resolution, preserving the font's native glyph shapes instead of drawing letters manually. The 384×216 logical layout renders to a 768×432 backing canvas with a 2× origin-zero camera. CSS display scaling snaps to integer physical-pixel ratios at 2× or above and half-step ratios below 2×, with device-pixel-ratio changes observed. `image-rendering: pixelated` is used only when the physical display scale is an integer multiple of the 2× render scale; fractional scales use automatic resampling so text and pixel art stay crisp across displays.
 - Phaser is consumed as an npm dependency and is not copied into this asset inventory.
 
 ## Regeneration

@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import { createSession } from "./session";
 import { createGameTextures } from "../../presentation/sprites";
 import { GAME_HEIGHT, GAME_WIDTH } from "../constants";
-import { brandLogo, text } from "../../ui/helpers";
+import { brandLogo, configureRenderCamera, text } from "../../ui/helpers";
 import { COLORS, TYPE } from "../../ui/theme";
 
 export class BootScene extends Phaser.Scene {
@@ -16,6 +16,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
+    configureRenderCamera(this);
     const session = createSession();
     this.registry.set("session", session);
     createGameTextures(this);

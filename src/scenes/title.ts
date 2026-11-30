@@ -3,7 +3,7 @@ import { sessionFromRegistry, type GameSession } from "../core/phaser/session";
 import type { SceneId } from "../core/sceneFlow";
 import { FIGHTERS } from "../data/fighters";
 import { createGameTextures } from "../presentation/sprites";
-import { brandLogo, meter, panel, portrait, setMeter, text, type UiText } from "../ui/helpers";
+import { brandLogo, configureRenderCamera, meter, panel, portrait, setMeter, text, type UiText } from "../ui/helpers";
 import { COLORS, TYPE } from "../ui/theme";
 import { unlockedFighters } from "../roster/unlock";
 
@@ -46,6 +46,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
+    configureRenderCamera(this);
     this.session = sessionFromRegistry(this);
     this.selected = 0;
     this.resetArmed = false;
@@ -114,8 +115,8 @@ export class TitleScene extends Phaser.Scene {
     text(this, 216, 113, "STAGES CLEARED", TYPE.tiny, COLORS.muted);
     this.recordProgress = text(this, 216, 123, `${this.session.store.save.clearedStages.length} / 12`, TYPE.title, COLORS.health);
     text(this, 216, 147, `CASH $${this.session.store.save.cash}`, TYPE.label, COLORS.cash);
-    text(this, 216, 159, `FIGHTERS ${unlockedFighters(this.session.store.save).length} / 8`, TYPE.tiny, COLORS.text);
-    text(this, 216, 171, "SAVE: LOCAL", TYPE.tiny, COLORS.muted);
+    text(this, 216, 162, `FIGHTERS ${unlockedFighters(this.session.store.save).length} / 8`, TYPE.tiny, COLORS.text);
+    text(this, 216, 174, "SAVE: LOCAL", TYPE.tiny, COLORS.muted);
   }
 
   private createSettings(): void {

@@ -8,7 +8,7 @@ import { createGameTextures } from "../presentation/sprites";
 import { purchaseHealingItem, purchaseUpgrade, upgradeCost } from "../progression/shop";
 import { unlockedFighters } from "../roster/unlock";
 import type { FighterDef } from "../roster/schema";
-import { header, panel, portrait, text, type UiText } from "../ui/helpers";
+import { configureRenderCamera, header, panel, portrait, text, type UiText } from "../ui/helpers";
 import { COLORS, TYPE } from "../ui/theme";
 
 const HEALING_COST = 80;
@@ -47,6 +47,7 @@ export class ShopScene extends Phaser.Scene {
   }
 
   create(): void {
+    configureRenderCamera(this);
     this.session = sessionFromRegistry(this);
     this.session.audio.unlock();
     createGameTextures(this);

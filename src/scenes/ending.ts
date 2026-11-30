@@ -6,7 +6,7 @@ import { UPGRADES } from "../data/upgrades";
 import { STAGES } from "../data/stages";
 import { createGameTextures } from "../presentation/sprites";
 import { unlockedFighters } from "../roster/unlock";
-import { brandMask, button, panel, portrait, text } from "../ui/helpers";
+import { brandMask, button, configureRenderCamera, panel, portrait, text } from "../ui/helpers";
 import { COLORS, TYPE } from "../ui/theme";
 
 function formatTime(frames: number): string {
@@ -22,6 +22,7 @@ export class EndingScene extends Phaser.Scene {
   }
 
   create(): void {
+    configureRenderCamera(this);
     this.session = sessionFromRegistry(this);
     this.session.audio.unlock();
     this.session.audio.startMusic("mothership");

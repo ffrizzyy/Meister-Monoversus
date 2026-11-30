@@ -8,15 +8,15 @@ import { StageScene, TrainingScene, BossTestScene, StressScene } from "./scenes/
 import { ResultsScene } from "./scenes/results";
 import { ShopScene } from "./scenes/shop";
 import { EndingScene } from "./scenes/ending";
-import { GAME_HEIGHT, GAME_WIDTH, snapDisplayScale } from "./core/constants";
+import { GAME_HEIGHT, GAME_WIDTH, RENDER_HEIGHT, RENDER_SCALE, RENDER_WIDTH, snapDisplayScale } from "./core/constants";
 
 await document.fonts.load('400 16px "Pixelify Sans"');
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: "game",
-  width: GAME_WIDTH,
-  height: GAME_HEIGHT,
+  width: RENDER_WIDTH,
+  height: RENDER_HEIGHT,
   backgroundColor: "#0b0e1a",
   pixelArt: true,
   roundPixels: true,
@@ -43,7 +43,7 @@ function fitCanvasScale(): void {
   const height = `${GAME_HEIGHT * scale}px`;
   if (game.canvas.style.width !== width) game.canvas.style.width = width;
   if (game.canvas.style.height !== height) game.canvas.style.height = height;
-  game.canvas.style.imageRendering = "pixelated";
+  game.canvas.style.imageRendering = pixelScale % RENDER_SCALE === 0 ? "pixelated" : "auto";
   // Phaser caches CSS bounds for pointer transforms, so manual scaling must refresh them.
   game.scale.refresh();
 }

@@ -10,7 +10,7 @@
 - [x] `npm run typecheck`
 - [x] `npm run lint`
 - [x] `npm run validate`
-- [x] `npm test` — 21 files, 57 tests
+- [x] `npm test` — 21 files, 58 tests
 - [x] `npm run build`
 - [x] `npm run docs:frames`
 
@@ -25,7 +25,7 @@
 - [x] Reloading restores save data and settings.
 - [x] Settings adjust and persist master volume, including pointer clicks from 0%.
 - [x] Pointer targets and coordinate mapping verified at fractional and integer scales; keyboard navigation remains fully supported.
-- [x] Full text audit passed: 10 static scene states and 757 dynamic UI states covering 20,108 rendered text objects, including locked/unlocked fighters and stages, checkpoint states, settings, every shop fighter/tier/upgrade combination, HUD extremes, all 12 bosses and boss-phase states, pause/death, results for every stage, and ending records for every fighter. Every visible text object uses Pixelify Sans at 4× texture resolution, stays within the 384×216 canvas, and has no text-to-text overlap; canvas scaling remains on the expected integer/half-step physical-pixel grid at every tested viewport and DPR.
+- [x] Full text audit passed: 10 static scene states and 757 dynamic UI states covering 20,108 rendered text objects, including locked/unlocked fighters and stages, checkpoint states, settings, every shop fighter/tier/upgrade combination, HUD extremes, all 12 bosses and boss-phase states, pause/death, results for every stage, and ending records for every fighter. Every visible text object uses Pixelify Sans at 8× texture resolution, stays within the 384×216 canvas, and has no text-to-text overlap; canvas scaling remains on the expected integer/half-step physical-pixel grid at every tested viewport and DPR.
 - [x] Title typography visually reviewed at 1536×864; viewport/DPR checks passed at 738×337 / 1.25, 800×450 / 1.5, 1152×648 / 1, and 320×180 / 1.
 
 ## Combat and stage flow
@@ -56,7 +56,7 @@
 - [x] Training spawns replenishable high-HP, low-damage drones.
 - [x] Boss Test starts directly with Monoversus Core and locks the arena.
 - [x] Stress Test keeps 350 aliens active and shows live count/frame time.
-- [x] Stress Test measured 10.7 ms / 60 FPS after render optimization.
+- [x] Stress Test measured approximately 6.9 ms frame time with 350 aliens at 768×432; the fixed-step simulation remained at 60 Hz.
 - [x] No JavaScript exceptions during menu, campaign, training, boss, or stress smoke tests.
 
 ## Issues found and fixed
@@ -67,7 +67,7 @@
 - Stress-mode alien shadows caused a render bottleneck; suppressing them restored approximately 60 FPS.
 - Pause quit labeling was incorrect; Q now returns to the appropriate menu.
 - HUD controls listed shoot and super on the wrong keys.
-- UI lettering previously used a hand-built glyph rasterizer, which produced inconsistent strokes and fragile small-size punctuation; UI text now uses Phaser Text with bundled Pixelify Sans at 4× texture resolution, preserving real font glyph shapes and avoiding custom glyph drawing.
+- UI lettering previously used a hand-built glyph rasterizer, which produced inconsistent strokes and fragile small-size punctuation; UI text now uses Phaser Text with bundled Pixelify Sans at 8× texture resolution, preserving real font glyph shapes and avoiding custom glyph drawing.
 - Missing favicon produced a console 404; the bundled `branding/favicon.ico` now removes it.
 - Stage 10 boss HP and reward dipped below stage 9; Void Warden now follows the monotonic curve.
 - Manual canvas resizing left Phaser's cached pointer bounds stale; scale changes now refresh the input transform.
@@ -75,6 +75,8 @@
 - Resuming pause left its overlay orphaned; the panel reference is now cleared only after destruction.
 - Training and Boss Test cash pickups could overwrite the campaign wallet; only campaign runs now write pickup cash to the save.
 - Boss HP bars used hard-coded thirds; phase ticks now follow each boss definition, including the final boss's 66%, 33%, and 15% thresholds.
+- Higher-resolution camera zoom displaced fixed HUD elements and misread stage bounds; the camera now uses an origin-zero logical transform with explicit deadzone, lerp, and clamping.
+- Pause and death overlays rendered in the wrong pointer coordinates after camera movement; each overlay child now has an explicit fixed scroll factor for both rendering and input.
 
 ## Follow-up manual pass
 

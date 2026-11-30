@@ -38,13 +38,13 @@ export const COLORS = {
 } as const;
 
 export const TYPE = {
-  tiny: 9,
-  body: 10,
-  label: 12,
-  heading: 16,
-  title: 18,
-  display: 24,
-  hero: 28,
+  tiny: 10,
+  body: 11,
+  label: 13,
+  heading: 17,
+  title: 19,
+  display: 25,
+  hero: 29,
 } as const;
 
 export const SPACE = {

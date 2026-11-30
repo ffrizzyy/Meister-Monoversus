@@ -1,8 +1,18 @@
 import Phaser from "phaser";
+import { RENDER_SCALE } from "../core/constants";
 import { UiText } from "./fontText";
 import { COLORS, SPACE, TYPE } from "./theme";
 
 export type { UiText } from "./fontText";
+
+export function configureRenderCamera(scene: Phaser.Scene): void {
+  const camera = scene.cameras.main;
+  camera.stopFollow().removeBounds();
+  camera.setOrigin(0, 0).setZoom(RENDER_SCALE);
+  camera.scrollX = 0;
+  camera.scrollY = 0;
+  camera.roundPixels = true;
+}
 
 export interface UiButton {
   background: Phaser.GameObjects.Rectangle;

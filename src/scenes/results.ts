@@ -4,7 +4,7 @@ import type { SceneId } from "../core/sceneFlow";
 import { FIGHTERS } from "../data/fighters";
 import { STAGES, environmentById, stageById } from "../data/stages";
 import { createGameTextures } from "../presentation/sprites";
-import { brandMask, button, panel, text, type UiText } from "../ui/helpers";
+import { brandMask, button, configureRenderCamera, panel, text, type UiText } from "../ui/helpers";
 import { COLORS, TYPE } from "../ui/theme";
 
 function formatTime(frames: number): string {
@@ -37,6 +37,7 @@ export class ResultsScene extends Phaser.Scene {
   }
 
   create(): void {
+    configureRenderCamera(this);
     this.session = sessionFromRegistry(this);
     this.session.audio.unlock();
     createGameTextures(this);

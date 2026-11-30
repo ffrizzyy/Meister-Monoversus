@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 
 const FONT_FAMILY = '"Pixelify Sans"';
-const TEXT_RESOLUTION = 4;
+const TEXT_RESOLUTION = 8;
 
 function normalize(value: string): string {
   return value

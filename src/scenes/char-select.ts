@@ -4,7 +4,7 @@ import type { SceneId } from "../core/sceneFlow";
 import { FIGHTERS } from "../data/fighters";
 import { createGameTextures } from "../presentation/sprites";
 import { isFighterUnlocked, unlockedFighters } from "../roster/unlock";
-import { header, meter, panel, portrait, setMeter, text, type UiText } from "../ui/helpers";
+import { configureRenderCamera, header, meter, panel, portrait, setMeter, text, type UiText } from "../ui/helpers";
 import { COLORS, TYPE } from "../ui/theme";
 
 const COLUMNS = 4;
@@ -44,6 +44,7 @@ export class CharSelectScene extends Phaser.Scene {
   }
 
   create(): void {
+    configureRenderCamera(this);
     this.session = sessionFromRegistry(this);
     this.session.audio.unlock();
     this.session.audio.startMusic("title");

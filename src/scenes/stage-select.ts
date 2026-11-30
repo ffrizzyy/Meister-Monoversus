@@ -5,7 +5,7 @@ import { FIGHTERS } from "../data/fighters";
 import { STAGES, environmentById, stageById, type EnvironmentId } from "../data/stages";
 import { isStageUnlocked } from "../campaign/progression";
 import { createGameTextures } from "../presentation/sprites";
-import { header, panel, text, type UiText } from "../ui/helpers";
+import { configureRenderCamera, header, panel, text, type UiText } from "../ui/helpers";
 import { COLORS, TYPE } from "../ui/theme";
 
 const COLUMNS = 4;
@@ -40,6 +40,7 @@ export class StageSelectScene extends Phaser.Scene {
   }
 
   create(): void {
+    configureRenderCamera(this);
     this.session = sessionFromRegistry(this);
     this.session.audio.unlock();
     createGameTextures(this);
