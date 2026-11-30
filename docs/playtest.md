@@ -10,7 +10,7 @@
 - [x] `npm run typecheck`
 - [x] `npm run lint`
 - [x] `npm run validate`
-- [x] `npm test` — 21 files, 58 tests
+- [x] `npm test` — 22 files, 62 tests
 - [x] `npm run build`
 - [x] `npm run docs:frames`
 
@@ -32,6 +32,9 @@
 
 - [x] Stage 1 renders HUD, player, waves, and procedural city layers.
 - [x] Movement and light/heavy attacks produce hits and combo counts.
+- [x] Stage 1 reaches wave 3 after pooled enemy IDs are reused; the HUD shows `WAVE 3/3` and the checkpoint announcement.
+- [x] Held movement continues at reduced speed during grounded attacks while attack facing stays locked.
+- [x] Jumping with a held direction preserves horizontal movement, including when an air attack starts immediately.
 - [x] Space jumps, Shift crouches, and Shift + Special selects the down special.
 - [x] Weapon fire consumes ammo and creates projectiles.
 - [x] Enemy attacks can damage and kill the player.
@@ -77,6 +80,8 @@
 - Boss HP bars used hard-coded thirds; phase ticks now follow each boss definition, including the final boss's 66%, 33%, and 15% thresholds.
 - Higher-resolution camera zoom displaced fixed HUD elements and misread stage bounds; the camera now uses an origin-zero logical transform with explicit deadzone, lerp, and clamping.
 - Pause and death overlays rendered in the wrong pointer coordinates after camera movement; each overlay child now has an explicit fixed scroll factor for both rendering and input.
+- Pooled alien IDs are reused between waves, so permanent ID-based kill tracking skipped later deaths and prevented wave 3; death bookkeeping now resets per spawn.
+- Attacks rooted held movement and jumps discarded directional momentum; grounded attacks now drift at reduced speed and airborne movement remains controllable.
 
 ## Follow-up manual pass
 

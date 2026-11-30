@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Combatant } from "../../src/combat/combatant";
+import type { InputSnapshot } from "../../src/core/input";
 import { EMPTY_INPUT } from "./fixtures";
 
 function fighter() {
@@ -40,6 +41,39 @@ describe("Combatant input", () => {
     combatant.step(EMPTY_INPUT, 2);
     expect(combatant.currentMove).toMatchObject({ id: "super" });
     expect(combatant.meter).toBe(0);
+  });
+
+  it("moves at reduced speed while holding a direction during a grounded attack", () => {
+    const combatant = fighter();
+    const moving: InputSnapshot = { held: new Set(["right"]), pressed: new Set(["light"]), released: new Set() };
+    combatant.queueInput(moving, 1);
+    combatant.step(moving, 1);
+    const attackX = combatant.x;
+    combatant.step({ held: moving.held, pressed: new Set(), released: new Set() }, 2);
+    expect(combatant.state).toBe("attack");
+    expect(combatant.x).toBeCloseTo(attackX + combatant.walkSpeed * 0.35);
+  });
+
+  it("keeps attack facing locked while retreating", () => {
+    const combatant = fighter();
+    combatant.facing = 1;
+    combatant.startMove(combatant.loadout.light[0]!);
+    const attackX = combatant.x;
+    combatant.step({ held: new Set(["left"]), pressed: new Set(), released: new Set() }, 1);
+    expect(combatant.x).toBeLessThan(attackX);
+    expect(combatant.facing).toBe(1);
+  });
+
+  it("keeps air movement active when jumping and attacking together", () => {
+    const combatant = fighter();
+    const jumping: InputSnapshot = { held: new Set(["right"]), pressed: new Set(["jump", "light"]), released: new Set() };
+    combatant.queueInput(jumping, 1);
+    combatant.step(jumping, 1);
+    expect(combatant.state).toBe("jumpUp");
+    const jumpX = combatant.x;
+    combatant.step({ held: jumping.held, pressed: new Set(), released: new Set() }, 2);
+    expect(combatant.currentMove?.id).toBe("air");
+    expect(combatant.x).toBeGreaterThan(jumpX);
   });
 
   it("jumps and returns to idle on landing", () => {

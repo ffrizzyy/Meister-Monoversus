@@ -40,6 +40,8 @@ export interface HitSource {
   meterGainMultiplier?: number;
 }
 
+const ATTACK_MOVE_SCALE = 0.35;
+
 export class Combatant implements HitSource {
   readonly id: string;
   readonly playerIndex: PlayerIndex;
@@ -179,7 +181,6 @@ export class Combatant implements HitSource {
       this.buffer.consume("jump", frame);
       this.setState("jumpUp");
       this.vy = -this.jumpVelocity;
-      this.vx = 0;
       return true;
     }
     if (this.buffer.canConsume("super", frame) && this.meter >= 100) {
@@ -276,8 +277,10 @@ export class Combatant implements HitSource {
       return;
     }
 
+    const direction = snapshot.held.has("left") ? -1 : snapshot.held.has("right") ? 1 : 0;
     const airborne = this.state === "jumpUp" || this.state === "jumpDown";
     if ((airborne || (this.state === "attack" && this.y < 0))) {
+      if (direction !== 0) this.vx = direction * this.walkSpeed;
       this.vy += 0.55;
       this.y += this.vy;
       this.x += this.vx;
@@ -293,7 +296,14 @@ export class Combatant implements HitSource {
       return;
     }
 
-    const direction = snapshot.held.has("left") ? -1 : snapshot.held.has("right") ? 1 : 0;
+    if (this.state === "attack") {
+      const move = this.currentMove;
+      const canMove = move !== null && (move.kind === undefined || move.kind === "normal") && !snapshot.held.has("crouch");
+      this.vx = canMove && direction !== 0 ? direction * this.walkSpeed * ATTACK_MOVE_SCALE : 0;
+      this.x += this.vx;
+      return;
+    }
+
     if (this.state === "idle" || this.state === "walk" || this.state === "crouch") {
       if (snapshot.held.has("crouch")) {
         this.setState("crouch");

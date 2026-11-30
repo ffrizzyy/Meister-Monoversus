@@ -41,6 +41,7 @@ export class LiteCombatant {
   maxShield = 0;
   damageMultiplier = 1;
   moveFired = false;
+  killCounted = false;
   readonly hitTargets = new Set<string | number>();
 
   constructor(options: LiteCombatantOptions) {
@@ -78,6 +79,7 @@ export class LiteCombatant {
     this.maxShield = 0;
     this.damageMultiplier = 1;
     this.moveFired = false;
+    this.killCounted = false;
     this.hitstop = 0;
     this.invulnerable = 0;
     this.active = true;

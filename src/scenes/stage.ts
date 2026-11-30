@@ -101,7 +101,6 @@ export class StageScene extends Phaser.Scene {
   private readonly deployableViews = new Map<Deployable, Phaser.GameObjects.Rectangle>();
   private readonly pickups: PickupView[] = [];
   private readonly beams: BeamView[] = [];
-  private readonly killed = new Set<number>();
   private pausePanel: Phaser.GameObjects.Container | null = null;
   private status: "playing" | "paused" | "dead" | "complete" = "playing";
   private frame = 0;
@@ -156,7 +155,6 @@ export class StageScene extends Phaser.Scene {
     this.deployableViews.clear();
     this.pickups.length = 0;
     this.beams.length = 0;
-    this.killed.clear();
     this.pausePanel = null;
   }
 
@@ -682,8 +680,8 @@ export class StageScene extends Phaser.Scene {
 
   private processDeaths(): void {
     for (const alien of this.aliens.aliens) {
-      if (!alien.active || !alien.dead || this.killed.has(alien.id)) continue;
-      this.killed.add(alien.id);
+      if (!alien.active || !alien.dead || alien.killCounted) continue;
+      alien.killCounted = true;
       this.kills += 1;
       this.waves.onKill();
       const drops = rollDrops(enemyDefinition(alien), this.rng, this.stage.multipliers.cash);
